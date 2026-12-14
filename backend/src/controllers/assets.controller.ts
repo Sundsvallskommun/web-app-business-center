@@ -21,8 +21,8 @@ import {
   isParkingPermitAsset,
   ParkingPermitRenewalBody,
   ParkingPermitRenewalPrefill,
+  toAssetDetails,
   toClientAsset,
-  toServiceDetails,
 } from '@/services/asset.service';
 import { fetchErrandById } from '@/services/casedata-errand.service';
 import { toAttachmentMetadata, uploadErrandAttachment } from '@/services/casedata-attachment.service';
@@ -185,7 +185,7 @@ export class AssetsController {
 
     try {
       const assets = await fetchOwnedAssets(partyId, req.user, this.abortSignal(req));
-      const data = await Promise.all(assets.map(async asset => ({ ...toClientAsset(asset), service: await toServiceDetails(asset, req.user) })));
+      const data = await Promise.all(assets.map(async asset => ({ ...toClientAsset(asset), ...(await toAssetDetails(asset, req.user)) })));
 
       return { data, message: 'success' };
     } catch (error) {

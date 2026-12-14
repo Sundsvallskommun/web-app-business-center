@@ -1,8 +1,7 @@
 'use client';
 
-import { DocumentDetails } from '@data-contracts/backend/data-contracts';
-import { AssetWithService, ServiceDetails } from '@interfaces/asset';
-import { isParkingPermit, soonExpiring } from '@services/asset-service';
+import { Asset, DocumentDetails, ServiceDetails } from '@data-contracts/backend/data-contracts';
+import { soonExpiring } from '@services/asset-service';
 import sanitized from '@services/sanitizer-service';
 import { Button, Divider } from '@sk-web-gui/react';
 import { ArrowRight, Car, Cog, PlusCircle } from 'lucide-react';
@@ -42,10 +41,7 @@ const Section = ({ icon, label, children }: Readonly<{ icon?: ReactNode; label: 
   </div>
 );
 
-const ParkingPermitActions = ({
-  permit,
-  setEditing,
-}: Readonly<{ permit: AssetWithService; setEditing: SetEditing }>) => {
+const ParkingPermitActions = ({ permit, setEditing }: Readonly<{ permit: Asset; setEditing: SetEditing }>) => {
   const { t } = useTranslation('decisions');
 
   return (
@@ -110,21 +106,30 @@ const DocumentDecisions = ({ document }: Readonly<{ document: DocumentDetails }>
   );
 };
 
+// What each asset kind adds between the document facts and the decisions.
+const KindDetails = ({ asset, setEditing }: Readonly<{ asset: Asset; setEditing: SetEditing }>) => {
+  switch (asset.kind) {
+    case 'PARKING_PERMIT':
+      return <ParkingPermitActions permit={asset} setEditing={setEditing} />;
+    case 'PARATRANSIT':
+      return asset.service ? <AssetServiceDetails service={asset.service} /> : null;
+    default:
+      return null;
+  }
+};
+
 export default function PartyassetsDetails({
   document,
   asset,
   setEditing,
 }: Readonly<{
   document: DocumentDetails;
-  asset?: AssetWithService;
+  asset?: Asset;
   setEditing: SetEditing;
 }>) {
-  const parkingPermit = asset && isParkingPermit(asset) ? asset : undefined;
-
   return (
     <>
-      {parkingPermit ? <ParkingPermitActions permit={parkingPermit} setEditing={setEditing} /> : null}
-      {asset?.service ? <AssetServiceDetails service={asset.service} /> : null}
+      {asset ? <KindDetails asset={asset} setEditing={setEditing} /> : null}
       {document.decisions.length > 0 ? <DocumentDecisions document={document} /> : null}
     </>
   );

@@ -18,6 +18,7 @@ const getAssetsWithExpiringPermit: (representingMode?: RepresentingMode) => ApiR
       origin: 'CASEDATA',
       status: 'ACTIVE',
       type: 'PERMIT',
+      kind: 'PARKING_PERMIT',
       validTo: dayjs().add(2, 'month').format('YYYY-MM-DD'), // Expires in 2 months (within 3 month window)
     },
   ],
@@ -36,6 +37,7 @@ const getAssetsWithNoExpiringPermit: (representingMode?: RepresentingMode) => Ap
       origin: 'CASEDATA',
       status: 'ACTIVE',
       type: 'PERMIT',
+      kind: 'PARKING_PERMIT',
       validTo: dayjs().add(6, 'month').format('YYYY-MM-DD'), // Expires in 6 months (outside 3 month window)
     },
   ],

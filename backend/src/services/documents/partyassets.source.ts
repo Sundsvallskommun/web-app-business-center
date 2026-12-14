@@ -3,7 +3,7 @@ import { ServiceDetails } from '@/interfaces/asset.interface';
 import { DocumentStatus, DOCUMENT_STATUSES, toCompositeId } from '@/interfaces/document.interface';
 import { Owned } from '@/interfaces/owned';
 import { findSourceErrandsForAsset } from '@/services/asset-relations.service';
-import { fetchOwnedAssets, toClientAsset, toServiceDetails } from '@/services/asset.service';
+import { fetchOwnedAssets, resolveAssetKind, toAssetDetails, toClientAsset } from '@/services/asset.service';
 import { User } from '@/interfaces/users.interface';
 import { DocumentSourceAdapter, DocumentSourceContext, DocumentSourceResult, SourceDocument } from './document-source';
 
@@ -33,7 +33,7 @@ export const toDocument = (asset: Owned<Asset>, service?: ServiceDetails, linked
   validTo: asset.validTo,
   decisions: [],
   matchKeys: linkedErrandIds,
-  asset: { ...toClientAsset(asset), service },
+  asset: { ...toClientAsset(asset), kind: resolveAssetKind(asset), ...(service && { service }) },
 });
 
 /**
@@ -49,7 +49,7 @@ const fetch = async (ctx: DocumentSourceContext): Promise<DocumentSourceResult> 
   const assets = await fetchOwnedAssets(ctx.partyId, ctx.user, ctx.signal);
   const documents = await Promise.all(
     assets.map(async asset => {
-      const [service, errandIds] = await Promise.all([toServiceDetails(asset, ctx.user), linkedErrandIds(asset, ctx.user)]);
+      const [{ service }, errandIds] = await Promise.all([toAssetDetails(asset, ctx.user), linkedErrandIds(asset, ctx.user)]);
       return toDocument(asset, service, errandIds);
     }),
   );

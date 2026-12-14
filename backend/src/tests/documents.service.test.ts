@@ -238,7 +238,7 @@ describe('documents.service', () => {
 
   describe('getDocumentsOverview', () => {
     it('strips the match keys and the source payload from the listing', async () => {
-      const asset = { id: 'asset-1', assetId: 'PRH-2026-000001' };
+      const asset = { id: 'asset-1', assetId: 'PRH-2026-000001', kind: 'PARKING_PERMIT' as const };
 
       const overview = await getDocumentsOverview(ctx, [documentsOnly([document({ asset })]), decisionsOnly([decision()])]);
 
@@ -251,7 +251,7 @@ describe('documents.service', () => {
 
   describe('getDocumentDetails', () => {
     it('returns the document with its decisions and the source payload', async () => {
-      const asset = { id: 'asset-1', assetId: 'PRH-2026-000001' };
+      const asset = { id: 'asset-1', assetId: 'PRH-2026-000001', kind: 'PARKING_PERMIT' as const };
 
       const details = await getDocumentDetails('pa-asset-1', ctx, [documentsOnly([document({ asset })]), decisionsOnly([decision()])]);
 

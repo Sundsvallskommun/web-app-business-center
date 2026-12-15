@@ -16,6 +16,7 @@ const ASSET_STATUS_PROPS: Record<string, { color: string; tKey: string }> = {
   EXPIRED: { color: 'error', tKey: 'decisions:asset.status.expired' },
   BLOCKED: { color: 'error', tKey: 'decisions:asset.status.blocked' },
   TEMPORARY: { color: 'warning', tKey: 'decisions:asset.status.temporary' },
+  REVOKED: { color: 'error', tKey: 'decisions:asset.status.revoked' },
 };
 
 export const getAssetStatusProps = (status: Asset['status']): { color: string; tKey: string } => {

@@ -5,7 +5,7 @@ import { Asset } from '@/data-contracts/partyassets/data-contracts';
  * The client branches on the kind and never on the type. OTHER is a whitelisted type
  * without anything kind specific.
  */
-export const ASSET_KINDS = ['PARKING_PERMIT', 'PARATRANSIT', 'OTHER'] as const;
+export const ASSET_KINDS = ['PARKING_PERMIT', 'PARATRANSIT', 'AOT', 'OTHER'] as const;
 export type AssetKind = (typeof ASSET_KINDS)[number];
 
 // Human-readable detail of a service-style asset (e.g. paratransit), resolved
@@ -19,10 +19,14 @@ export interface ServiceDetails {
   isWinterService: boolean;
 }
 
-/** The kind of an asset and the details read for that kind. `service` is only set for PARATRANSIT. */
+export interface AotDetails {
+  caseRegistrationNumber?: string;
+}
+
 export interface AssetDetails {
   kind: AssetKind;
   service?: ServiceDetails;
+  aot?: AotDetails;
 }
 
 export type AssetWithService = Asset & AssetDetails;

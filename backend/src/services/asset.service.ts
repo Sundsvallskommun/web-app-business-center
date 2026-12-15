@@ -6,8 +6,10 @@ import { HttpException } from '@/exceptions/HttpException';
 import { AssetDetails, AssetKind, ServiceDetails } from '@/interfaces/asset.interface';
 import { asOwned, Owned } from '@/interfaces/owned';
 import { User } from '@/interfaces/users.interface';
+import { toAotDetails } from '@/services/aot-asset.service';
 import ApiService from '@/services/api.service';
 import { enumTitles, getRjsfSchema } from '@/services/jsonschema.service';
+import { readJsonParameterValue } from '@/utils/asset-json-parameter';
 import { isSameUuid } from '@/utils/util';
 
 const defaultApi = new ApiService();
@@ -23,6 +25,14 @@ const KIND_BY_TYPE: ReadonlyMap<string, AssetKind> = new Map([
   ['PARKINGPERMIT', 'PARKING_PERMIT'],
   ['FTErrandAssets', 'PARATRANSIT'],
   ['ParatransitPermitLocal', 'PARATRANSIT'],
+  ['AlcoholServingPermit', 'AOT'],
+  ['TobaccoSalesPermit', 'AOT'],
+  ['LowAlcoholBeerSalesNotification', 'AOT'],
+  ['LowAlcoholBeerServingNotification', 'AOT'],
+  ['LowAlcoholBeerSalesAndServingNotification', 'AOT'],
+  ['ECigaretteSalesNotification', 'AOT'],
+  ['TobaccoFreeNicotineProductSalesNotification', 'AOT'],
+  ['CateringOccasionNotification', 'AOT'],
 ]);
 
 export const resolveAssetKind = (asset: Pick<Asset, 'type'>): AssetKind => {
@@ -137,18 +147,11 @@ const normalizeArray = (values: unknown): string[] => {
  * @param asset an asset whose ownership has been established
  */
 export const toServiceDetails = async (asset: Owned<Asset>, user: User): Promise<ServiceDetails | undefined> => {
-  const param = asset.jsonParameters?.[0];
-  if (!param?.value) return undefined;
-
-  let formData: Record<string, unknown> | null;
-  try {
-    formData = typeof param.value === 'string' ? JSON.parse(param.value) : (param.value as Record<string, unknown>);
-  } catch {
-    return undefined;
-  }
+  const formData = readJsonParameterValue(asset);
   if (!formData) return undefined;
 
-  const schema = param.schemaId ? await getRjsfSchema(param.schemaId, user) : null;
+  const schemaId = asset.jsonParameters?.[0]?.schemaId;
+  const schema = schemaId ? await getRjsfSchema(schemaId, user) : null;
 
   return {
     restyp: enumTitles(schema, 'type', normalizeArray(formData.type)),
@@ -163,16 +166,26 @@ export const toServiceDetails = async (asset: Owned<Asset>, user: User): Promise
 /**
  * Resolve an asset's kind and read the details that kind carries.
  *
- * Only a paratransit asset is read as service details. Takes `Owned<Asset>` for the same
- * reason as {@link toServiceDetails}.
+ * Each kind has its own mapper for the asset's `jsonParameters`, and an asset is only ever read
+ * by the mapper of its kind. Takes `Owned<Asset>` for the same reason as {@link toServiceDetails}.
  *
  * @param asset an asset whose ownership has been established
  */
 export const toAssetDetails = async (asset: Owned<Asset>, user: User): Promise<AssetDetails> => {
   const kind = resolveAssetKind(asset);
-  const service = kind === 'PARATRANSIT' ? await toServiceDetails(asset, user) : undefined;
 
-  return { kind, ...(service && { service }) };
+  switch (kind) {
+    case 'PARATRANSIT': {
+      const service = await toServiceDetails(asset, user);
+      return { kind, ...(service && { service }) };
+    }
+    case 'AOT': {
+      const aot = toAotDetails(asset);
+      return { kind, ...(aot && { aot }) };
+    }
+    default:
+      return { kind };
+  }
 };
 
 // Body of POST /assets/parkingpermit/extend (multipart/form-data fields). The

@@ -4,8 +4,11 @@ import { Card } from '@components/cards/card.component';
 import { DocumentDetails } from '@data-contracts/backend/data-contracts';
 import { getAssetStatusProps } from '@services/asset-service';
 import { DocumentFact, getDocumentFacts, getDocumentSubtitle } from '@services/document-service';
+import { useAppContext } from '@contexts/app.context';
 import { Divider, Icon, Label } from '@sk-web-gui/react';
+import { getRepresentingModeRoute } from '@utils/representingModeRoute';
 import { FileCheck2 } from 'lucide-react';
+import Link from 'next/link';
 import { ReactNode, useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AssetsContext } from './asset-layout.component';
@@ -50,6 +53,8 @@ const DocumentHeader = ({
 };
 
 const DocumentFacts = ({ facts }: Readonly<{ facts: DocumentFact[] }>) => {
+  const { representingMode } = useAppContext();
+
   if (facts.length === 0) return null;
 
   return (
@@ -57,7 +62,18 @@ const DocumentFacts = ({ facts }: Readonly<{ facts: DocumentFact[] }>) => {
       {facts.map((fact) => (
         <div key={fact.label} className="flex flex-col items-start gap-4">
           <div className="font-bold">{fact.label}</div>
-          <div>{fact.value}</div>
+          <div>
+            {fact.caseReference ? (
+              <Link
+                href={`${getRepresentingModeRoute(representingMode)}/arenden/${encodeURIComponent(fact.caseReference)}`}
+                className="text-secondary underline"
+              >
+                {fact.value}
+              </Link>
+            ) : (
+              fact.value
+            )}
+          </div>
         </div>
       ))}
     </div>

@@ -1,5 +1,11 @@
 import { Status } from '@/data-contracts/partyassets/data-contracts';
-import { ASSET_KINDS, AssetKind, AssetWithService, ServiceDetails as ServiceDetailsType } from '@/interfaces/asset.interface';
+import {
+  AotDetails as AotDetailsType,
+  ASSET_KINDS,
+  AssetKind,
+  AssetWithService,
+  ServiceDetails as ServiceDetailsType,
+} from '@/interfaces/asset.interface';
 import { ApiResponse } from '@/interfaces/service';
 import { ParkingPermitRenewalPrefill as ParkingPermitRenewalPrefillType } from '@/services/asset.service';
 import { Type } from 'class-transformer';
@@ -18,6 +24,12 @@ class ServiceDetails implements ServiceDetailsType {
   comment!: string;
   @IsBoolean()
   isWinterService!: boolean;
+}
+
+class AotDetails implements AotDetailsType {
+  @IsString()
+  @IsOptional()
+  caseRegistrationNumber?: string;
 }
 
 // DTO mirroring the part of the external partyassets `Asset` contract that the
@@ -67,6 +79,10 @@ export class Asset implements AssetWithService {
   @Type(() => ServiceDetails)
   @IsOptional()
   service?: ServiceDetails;
+  @ValidateNested()
+  @Type(() => AotDetails)
+  @IsOptional()
+  aot?: AotDetails;
 }
 
 export class AssetsApiResponse implements ApiResponse<AssetWithService[]> {

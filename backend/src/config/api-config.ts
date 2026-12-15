@@ -22,7 +22,7 @@ export const APIS = [
   },
   {
     name: 'partyassets',
-    version: '6.5',
+    version: '6.10',
   },
   {
     name: 'jsonschema',

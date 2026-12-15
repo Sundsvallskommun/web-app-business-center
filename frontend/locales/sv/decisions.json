@@ -37,10 +37,12 @@
       "active": "Aktiv",
       "blocked": "Blockerad",
       "expired": "Utgången",
+      "revoked": "Återkallad",
       "temporary": "Tillfällig",
       "unknown": "Okänd"
     },
     "cardNumber": "Kortnummer",
+    "errand": "Ärende",
     "decided": "Beslutad",
     "validityPeriod": "Giltighetstid",
     "reportLostPermit": "Anmäl borttappat tillstånd",

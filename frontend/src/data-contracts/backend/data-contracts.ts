@@ -147,6 +147,15 @@ export interface ClientRepresentingApiResponse {
   message: string;
 }
 
+export interface ServiceDetails {
+  restyp: string[];
+  transportMode: string[];
+  aids: string[];
+  addon: string[];
+  comment: string;
+  isWinterService: boolean;
+}
+
 export interface Asset {
   id?: string;
   assetId?: string;
@@ -159,6 +168,8 @@ export interface Asset {
   statusReason?: string;
   description?: string;
   replacesId?: string;
+  kind: 'PARKING_PERMIT' | 'PARATRANSIT' | 'OTHER';
+  service?: ServiceDetails;
 }
 
 export interface AssetsApiResponse {

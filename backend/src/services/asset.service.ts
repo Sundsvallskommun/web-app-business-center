@@ -3,7 +3,7 @@ import { getApiBase } from '@/config/api-config';
 import { Errand, ExtraParameter } from '@/data-contracts/case-data/data-contracts';
 import { Asset, Status } from '@/data-contracts/partyassets/data-contracts';
 import { HttpException } from '@/exceptions/HttpException';
-import { ServiceDetails } from '@/interfaces/asset.interface';
+import { AssetDetails, AssetKind, ServiceDetails } from '@/interfaces/asset.interface';
 import { asOwned, Owned } from '@/interfaces/owned';
 import { User } from '@/interfaces/users.interface';
 import ApiService from '@/services/api.service';
@@ -16,10 +16,21 @@ export const isAllowedAsset = (asset: Asset): boolean => {
   return !!asset?.type && WHITELIST_ASSET_TYPES.has(asset.type);
 };
 
-const PARKING_PERMIT_TYPES: ReadonlySet<string> = new Set(['PERMIT', 'PARKINGPERMIT']);
+// The partyassets `type` values behind each kind. This is the one place a type string is
+// interpreted. A type also has to be in WHITELIST_ASSET_TYPES for its assets to be shown.
+const KIND_BY_TYPE: ReadonlyMap<string, AssetKind> = new Map([
+  ['PERMIT', 'PARKING_PERMIT'],
+  ['PARKINGPERMIT', 'PARKING_PERMIT'],
+  ['FTErrandAssets', 'PARATRANSIT'],
+  ['ParatransitPermitLocal', 'PARATRANSIT'],
+]);
+
+export const resolveAssetKind = (asset: Pick<Asset, 'type'>): AssetKind => {
+  return (asset?.type && KIND_BY_TYPE.get(asset.type)) || 'OTHER';
+};
 
 export const isParkingPermitAsset = (asset: Asset): boolean => {
-  return !!asset?.type && PARKING_PERMIT_TYPES.has(asset.type);
+  return resolveAssetKind(asset) === 'PARKING_PERMIT';
 };
 
 const HIDDEN_STATUSES: ReadonlySet<Status> = new Set([Status.DRAFT, Status.REPLACED]);
@@ -147,6 +158,21 @@ export const toServiceDetails = async (asset: Owned<Asset>, user: User): Promise
     comment: typeof formData.notes === 'string' ? formData.notes : '',
     isWinterService: formData.isWinterService === 'ja' || formData.isWinterService === true || formData.validityType === 'vinterfardtjanst',
   };
+};
+
+/**
+ * Resolve an asset's kind and read the details that kind carries.
+ *
+ * Only a paratransit asset is read as service details. Takes `Owned<Asset>` for the same
+ * reason as {@link toServiceDetails}.
+ *
+ * @param asset an asset whose ownership has been established
+ */
+export const toAssetDetails = async (asset: Owned<Asset>, user: User): Promise<AssetDetails> => {
+  const kind = resolveAssetKind(asset);
+  const service = kind === 'PARATRANSIT' ? await toServiceDetails(asset, user) : undefined;
+
+  return { kind, ...(service && { service }) };
 };
 
 // Body of POST /assets/parkingpermit/extend (multipart/form-data fields). The

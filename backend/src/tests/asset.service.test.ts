@@ -10,6 +10,8 @@ import {
   isParkingPermitAsset,
   isVisibleStatus,
   ParkingPermitRenewalBody,
+  resolveAssetKind,
+  toAssetDetails,
   toClientAsset,
   toServiceDetails,
   toVisibleAssets,
@@ -352,6 +354,42 @@ describe('asset.service', () => {
         consentViewTransportationService: 'false',
         signingAbility: 'true',
       });
+    });
+  });
+
+  describe('resolveAssetKind', () => {
+    it.each(['PERMIT', 'PARKINGPERMIT'])('resolves %s to a parking permit', type => {
+      expect(resolveAssetKind({ type })).toBe('PARKING_PERMIT');
+    });
+
+    it.each(['FTErrandAssets', 'ParatransitPermitLocal'])('resolves %s to paratransit', type => {
+      expect(resolveAssetKind({ type })).toBe('PARATRANSIT');
+    });
+
+    it.each([['SOMETHING_ELSE'], ['parkingpermit'], ['toString'], [undefined]])('resolves %s to OTHER', type => {
+      expect(resolveAssetKind({ type })).toBe('OTHER');
+    });
+  });
+
+  describe('toAssetDetails', () => {
+    const withFormData = (type: string): Owned<Asset> => asOwned({ type, jsonParameters: [{ value: { type: 'A' } }] } as unknown as Asset);
+
+    it('reads the service details of a paratransit asset', async () => {
+      await expect(toAssetDetails(withFormData('FTErrandAssets'), mockUser)).resolves.toMatchObject({
+        kind: 'PARATRANSIT',
+        service: { restyp: ['A'] },
+      });
+    });
+
+    it('leaves the service details out when a paratransit asset carries no form data', async () => {
+      await expect(toAssetDetails(asOwned({ type: 'FTErrandAssets' } as Asset), mockUser)).resolves.toEqual({ kind: 'PARATRANSIT' });
+    });
+
+    it.each([
+      ['PARKINGPERMIT', 'PARKING_PERMIT'],
+      ['SOMETHING_ELSE', 'OTHER'],
+    ])('does not read service details from a %s asset', async (type, kind) => {
+      await expect(toAssetDetails(withFormData(type), mockUser)).resolves.toEqual({ kind });
     });
   });
 

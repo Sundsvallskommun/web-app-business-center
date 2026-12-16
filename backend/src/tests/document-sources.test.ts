@@ -83,11 +83,21 @@ describe('partyassets.source', () => {
     });
 
     it('carries the client asset as the detail payload without internal fields', () => {
-      const document = toDocument(asOwned(asset()), { restyp: ['Färdtjänst'] } as never);
+      const document = toDocument(asOwned(asset({ type: 'FTErrandAssets' })), { restyp: ['Färdtjänst'] } as never);
 
-      expect(document.asset).toMatchObject({ id: 'asset-1', assetId: 'PRH-2026-000001', service: { restyp: ['Färdtjänst'] } });
+      expect(document.asset).toMatchObject({
+        id: 'asset-1',
+        assetId: 'PRH-2026-000001',
+        kind: 'PARATRANSIT',
+        service: { restyp: ['Färdtjänst'] },
+      });
       expect(document.asset).not.toHaveProperty('partyId');
       expect(document.asset).not.toHaveProperty('jsonParameters');
+    });
+
+    it('carries the kind resolved from the asset type', () => {
+      expect(toDocument(asOwned(asset())).asset).toMatchObject({ kind: 'PARKING_PERMIT' });
+      expect(toDocument(asOwned(asset())).asset).not.toHaveProperty('service');
     });
 
     it('leaves the status out when it is not one the card can show', () => {

@@ -1,8 +1,7 @@
 'use client';
 
 import { useAppContext } from '@contexts/app.context';
-import { DocumentDetails } from '@data-contracts/backend/data-contracts';
-import { AssetWithService } from '@interfaces/asset';
+import { Asset, DocumentDetails } from '@data-contracts/backend/data-contracts';
 import { PagesBreadcrumbsLayout } from '@layouts/pages-breadcrumbs-layout.component';
 import { useApi } from '@services/api-service';
 import { Breadcrumb, Spinner } from '@sk-web-gui/react';
@@ -17,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 // parking permit flows already read. It is undefined for documents from other sources.
 export const AssetsContext = createContext<{
   document?: DocumentDetails;
-  assetData?: AssetWithService;
+  assetData?: Asset;
 }>(
   /** @ts-expect-error is set on mount */
   null
@@ -36,7 +35,7 @@ export default function AssetLayout(props: { id: string; children: React.ReactNo
   });
 
   const { representingMode } = useAppContext();
-  const assetData = document?.asset as AssetWithService | undefined;
+  const assetData = document?.asset;
 
   if (documentError?.status === 404) {
     redirect(`${getRepresentingModeRoute(representingMode)}/beslut-och-dokument`);

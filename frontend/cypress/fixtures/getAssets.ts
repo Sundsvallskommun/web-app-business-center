@@ -15,6 +15,7 @@ export const getAssets: (representingMode?: RepresentingMode) => ApiResponse<Ass
       origin: 'CASEDATA',
       status: 'ACTIVE',
       type: 'PERMIT',
+      kind: 'PARKING_PERMIT',
       validTo: '2025-12-31',
     },
   ],

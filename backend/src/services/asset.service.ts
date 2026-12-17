@@ -180,7 +180,7 @@ export const toAssetDetails = async (asset: Owned<Asset>, user: User): Promise<A
       return { kind, ...(service && { service }) };
     }
     case 'AOT': {
-      const aot = toAotDetails(asset);
+      const aot = await toAotDetails(asset, user);
       return { kind, ...(aot && { aot }) };
     }
     default:

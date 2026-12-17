@@ -43,6 +43,11 @@
     },
     "cardNumber": "Kortnummer",
     "errand": "Ärende",
+    "details": {
+      "labels": {
+        "contact": "Kontaktuppgifter"
+      }
+    },
     "decided": "Beslutad",
     "validityPeriod": "Giltighetstid",
     "reportLostPermit": "Anmäl borttappat tillstånd",

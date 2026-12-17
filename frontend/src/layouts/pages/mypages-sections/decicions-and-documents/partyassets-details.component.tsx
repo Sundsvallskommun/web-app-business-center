@@ -7,6 +7,7 @@ import { Button, Divider } from '@sk-web-gui/react';
 import { ArrowRight, Car, Cog, PlusCircle } from 'lucide-react';
 import { Dispatch, ReactNode, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
+import AssetSections from './asset-sections.component';
 import { DecisionList } from './decision-card.component';
 import ParkingPermitRenewalAlert from './parkingpermits/parkingpermit-renewal-alert.component';
 
@@ -113,6 +114,8 @@ const KindDetails = ({ asset, setEditing }: Readonly<{ asset: Asset; setEditing:
       return <ParkingPermitActions permit={asset} setEditing={setEditing} />;
     case 'PARATRANSIT':
       return asset.service ? <AssetServiceDetails service={asset.service} /> : null;
+    case 'AOT':
+      return <AssetSections sections={asset.aot?.sections ?? []} />;
     default:
       return null;
   }

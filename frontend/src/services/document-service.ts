@@ -33,9 +33,10 @@ export const getDecisionAttachment: (decisionId: string, attachmentId: number) =
     .catch(() => null);
 
 export const getDocumentSubtitle = (
-  document: Pick<DocumentItem, 'source' | 'issued' | 'validTo'>,
+  document: Pick<DocumentItem, 'source' | 'subtitle' | 'issued' | 'validTo'>,
   t: Translate
 ): string => {
+  if (document.subtitle) return document.subtitle;
   if (document.source === 'BYGGR' && !document.issued) return '';
   return formatAssetValidity(document, t);
 };

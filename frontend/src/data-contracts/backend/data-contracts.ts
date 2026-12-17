@@ -156,8 +156,29 @@ export interface ServiceDetails {
   isWinterService: boolean;
 }
 
+export interface AssetDetailGroup {
+  label?: string;
+  values: string[];
+}
+
+export interface AssetDetailField {
+  label?: string;
+  labelKey?: string;
+  values: string[];
+  groups?: AssetDetailGroup[];
+  wide?: boolean;
+}
+
+export interface AssetDetailSection {
+  id: string;
+  heading?: string;
+  layout?: 'STACK' | 'COLUMNS';
+  fields: AssetDetailField[];
+}
+
 export interface AotDetails {
   caseRegistrationNumber?: string;
+  sections: AssetDetailSection[];
 }
 
 export interface Asset {
@@ -428,6 +449,7 @@ export interface DocumentItem {
   id: string;
   source: 'PARTYASSETS' | 'CASEDATA' | 'BYGGR';
   title: string;
+  subtitle?: string;
   status?: 'ACTIVE' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY' | 'REVOKED';
   issued?: string;
   validTo?: string;
@@ -456,6 +478,7 @@ export interface DocumentDetails {
   id: string;
   source: 'PARTYASSETS' | 'CASEDATA' | 'BYGGR';
   title: string;
+  subtitle?: string;
   status?: 'ACTIVE' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY' | 'REVOKED';
   issued?: string;
   validTo?: string;

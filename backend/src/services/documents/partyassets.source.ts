@@ -2,6 +2,7 @@ import { Asset } from '@/data-contracts/partyassets/data-contracts';
 import { AssetDetails, ServiceDetails } from '@/interfaces/asset.interface';
 import { DocumentStatus, DOCUMENT_STATUSES, toCompositeId } from '@/interfaces/document.interface';
 import { Owned } from '@/interfaces/owned';
+import { toAotPresentation } from '@/services/aot-asset.service';
 import { findSourceErrandsForAsset } from '@/services/asset-relations.service';
 import { fetchOwnedAssets, resolveAssetKind, toAssetDetails, toClientAsset } from '@/services/asset.service';
 import { User } from '@/interfaces/users.interface';
@@ -26,17 +27,24 @@ const toDocumentStatus = (status?: Asset['status']): DocumentStatus | undefined 
 export const assetTitle = (asset: Pick<Asset, 'title' | 'description' | 'type'>, service?: ServiceDetails): string =>
   asset.title?.trim() || (service?.restyp?.length ? service.restyp.join(', ') : asset.description || asset.type || '');
 
-export const toDocument = (asset: Owned<Asset>, details: Omit<AssetDetails, 'kind'> = {}, linkedErrandIds: string[] = []): SourceDocument => ({
-  id: toCompositeId(SOURCE, asset.id as string),
-  source: SOURCE,
-  title: assetTitle(asset, details.service),
-  status: toDocumentStatus(asset.status),
-  issued: asset.issued,
-  validTo: asset.validTo,
-  decisions: [],
-  matchKeys: linkedErrandIds,
-  asset: { ...toClientAsset(asset), ...details, kind: resolveAssetKind(asset) },
-});
+export const toDocument = (asset: Owned<Asset>, details: Omit<AssetDetails, 'kind'> = {}, linkedErrandIds: string[] = []): SourceDocument => {
+  const kind = resolveAssetKind(asset);
+  const title = assetTitle(asset, details.service);
+
+  return {
+    id: toCompositeId(SOURCE, asset.id as string),
+    source: SOURCE,
+    title,
+    // A kind may have its own way of presenting itself, in place of the title alone.
+    ...(kind === 'AOT' && toAotPresentation(asset, title)),
+    status: toDocumentStatus(asset.status),
+    issued: asset.issued,
+    validTo: asset.validTo,
+    decisions: [],
+    matchKeys: linkedErrandIds,
+    asset: { ...toClientAsset(asset), ...details, kind },
+  };
+};
 
 /**
  * The ids of the errands linked to the asset. A failed relations lookup is already logged by the

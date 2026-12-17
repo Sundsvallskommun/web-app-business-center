@@ -43,6 +43,7 @@ export interface DocumentItem {
   id: string;
   source: DocumentSource;
   title: string;
+  subtitle?: string;
   status?: DocumentStatus;
   issued?: string;
   validTo?: string;

@@ -30,24 +30,24 @@ const DocumentHeader = ({
   const statusProps = getAssetStatusProps(document.status);
 
   return (
-    <div className="flex flex-col desktop:flex-row gap-x-24 gap-y-20 desktop:items-center">
-      <div className="flex gap-x-8 desktop:gap-x-24">
-        <div className="list-item-card-content-icon">
-          <Icon icon={<FileCheck2 />} />
-        </div>
-        <div className="flex flex-col gap-4">
-          <h1 className="text-h2-sm desktop:text-h2-lg mb-0 break-word hyphens-auto">{document.title}</h1>
-          {subtitle ? <span className="text-small text-dark-secondary">{subtitle}</span> : null}
-        </div>
+    <div className="flex items-start gap-x-8 desktop:gap-x-24">
+      <div className="list-item-card-content-icon">
+        <Icon icon={<FileCheck2 />} />
       </div>
-      <span className="flex flex-wrap gap-8">
-        {document.status ? (
-          <Label rounded inverted color={statusProps.color}>
-            {t(statusProps.tKey)}
-          </Label>
-        ) : null}
-        {children}
-      </span>
+      <div className="flex flex-col desktop:flex-row gap-x-24 gap-y-12 desktop:items-center min-w-0">
+        <div className="flex flex-col gap-4 min-w-0">
+          <h1 className="text-h2-sm desktop:text-h2-lg mb-0 break-words hyphens-auto">{document.title}</h1>
+          {subtitle ? <span className="text-small text-dark-secondary break-words">{subtitle}</span> : null}
+        </div>
+        <span className="flex flex-wrap gap-8">
+          {document.status ? (
+            <Label rounded inverted color={statusProps.color}>
+              {t(statusProps.tKey)}
+            </Label>
+          ) : null}
+          {children}
+        </span>
+      </div>
     </div>
   );
 };

@@ -83,6 +83,9 @@ class DocumentItem implements DocumentItemType {
   source!: DocumentSource;
   @IsString()
   title!: string;
+  @IsString()
+  @IsOptional()
+  subtitle?: string;
   @IsIn(DOCUMENT_STATUSES)
   @IsOptional()
   status?: DocumentStatus;

@@ -22,7 +22,7 @@ dayjs.extend(customParseFormat);
 const STAFF = 'responsibleServingStaff';
 const STAFF_ASSET_TYPE = 'AlcoholServingPermit';
 const FARM_SALES = 'FARM_SALES';
-export const MINIMUM_AGE = 20;
+const MINIMUM_AGE = 20;
 
 type Json = Record<string, unknown>;
 type Named = Pick<AotResponsiblePerson, 'firstName' | 'lastName' | 'dateOfBirth'>;

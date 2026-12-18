@@ -404,7 +404,10 @@ describe('asset.service', () => {
         jsonParameters: [{ value: { type: 'A', caseRegistrationNumber: 'AOT-1' } }],
       } as unknown as Asset);
 
-      await expect(toAssetDetails(asset, mockUser)).resolves.toEqual({ kind: 'AOT', aot: { caseRegistrationNumber: 'AOT-1', sections: [] } });
+      await expect(toAssetDetails(asset, mockUser)).resolves.toEqual({
+        kind: 'AOT',
+        aot: { caseRegistrationNumber: 'AOT-1', sections: [], contact: {} },
+      });
     });
 
     it.each([

@@ -5,12 +5,14 @@ import { Asset } from '@/data-contracts/partyassets/data-contracts';
 import { AssetWithService } from '@/interfaces/asset.interface';
 import { AttachmentCategory, CaseDataNamespace, ParkingPermitCaseType, StakeholderRole } from '@/interfaces/casedata.interface';
 import { Owned } from '@/interfaces/owned';
+import { AotContactDto } from '@/dtos/asset.dto';
 import { HttpException } from '@/exceptions/HttpException';
 import { RequestWithUser } from '@/interfaces/auth.interface';
 import { ApiResponse } from '@/interfaces/service';
 import { RepresentingMode } from '@/interfaces/representing.interface';
 import { User } from '@/interfaces/users.interface';
 import authMiddleware from '@/middlewares/auth.middleware';
+import { withAotContact } from '@/services/aot-asset.service';
 import ApiService from '@/services/api.service';
 import { findSourceErrandForAsset } from '@/services/asset-relations.service';
 import {
@@ -18,11 +20,14 @@ import {
   buildRenewalPrefill,
   fetchOwnedAssets,
   findOwnedAsset,
+  isEditableAsset,
   isParkingPermitAsset,
   ParkingPermitRenewalBody,
   ParkingPermitRenewalPrefill,
+  resolveAssetKind,
   toAssetDetails,
   toClientAsset,
+  updateAssetJsonParameters,
 } from '@/services/asset.service';
 import { fetchErrandById } from '@/services/casedata-errand.service';
 import { toAttachmentMetadata, uploadErrandAttachment } from '@/services/casedata-attachment.service';
@@ -33,7 +38,7 @@ import { getRepresentedPartyId } from '@/utils/getRepresentedPartyId';
 import { logger } from '@/utils/logger';
 import { apiURL } from '@/utils/util';
 import { AssetsApiResponse, ParkingPermitRenewalPrefillApiResponse } from '@/responses/asset.response';
-import { Body, Controller, Get, Param, Post, Req, UploadedFiles, UseBefore } from 'routing-controllers';
+import { Body, Controller, Get, Param, Patch, Post, Req, UploadedFiles, UseBefore } from 'routing-controllers';
 import { OpenAPI, ResponseSchema } from 'routing-controllers-openapi';
 
 interface AttachmentOptions {
@@ -259,6 +264,35 @@ export class AssetsController {
     }
 
     return { data: buildRenewalPrefill(errand, asset.validTo), message: 'success' };
+  }
+
+  @Patch('/assets/:id/aot/contact')
+  @OpenAPI({ summary: 'Change the contact details of the place an alcohol and tobacco asset is for' })
+  async updateAotContact(
+    @Req() req: RequestWithUser,
+    @Param('id') id: string,
+    @Body() body: AotContactDto,
+  ): Promise<ApiResponse<{ success: boolean }>> {
+    // The asset is read here, right before it is written, so the rest of it is sent back as it is now.
+    const asset = await this.findOwnedAsset(req, id);
+
+    if (resolveAssetKind(asset) !== 'AOT') {
+      throw new HttpException(404, 'Asset not found');
+    }
+
+    const jsonParameters = isEditableAsset(asset) ? withAotContact(asset, body) : undefined;
+    if (!jsonParameters) {
+      throw new HttpException(409, 'Asset cannot be changed');
+    }
+
+    try {
+      await updateAssetJsonParameters(asset, jsonParameters, req.user);
+    } catch (error) {
+      logger.error('Error updating contact details of asset', error);
+      throw new HttpException(500, 'Something went wrong');
+    }
+
+    return { data: { success: true }, message: 'success' };
   }
 
   @Post('/assets/parkingpermit/extend')

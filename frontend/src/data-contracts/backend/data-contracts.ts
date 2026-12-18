@@ -176,9 +176,20 @@ export interface AssetDetailSection {
   fields: AssetDetailField[];
 }
 
+export interface AotContact {
+  phoneNumber?: string;
+  emailAddress?: string;
+}
+
 export interface AotDetails {
   caseRegistrationNumber?: string;
   sections: AssetDetailSection[];
+  contact: AotContact;
+}
+
+export interface AotContactDto {
+  phoneNumber?: string;
+  emailAddress?: string;
 }
 
 export interface Asset {

@@ -53,12 +53,20 @@ export interface AssetDetailSection {
   fields: AssetDetailField[];
 }
 
+/** The contact details of the place an AOT asset is for, as they are stored. */
+export interface AotContact {
+  phoneNumber?: string;
+  emailAddress?: string;
+}
+
 // What is read from the json parameter of an alcohol and tobacco (AOT) permit or notification.
 export interface AotDetails {
   /** The registration number of the errand the asset was issued from. */
   caseRegistrationNumber?: string;
   /** The details shown for the asset, in order. */
   sections: AssetDetailSection[];
+  /** The contact details as they are stored, for the form that changes them. */
+  contact: AotContact;
 }
 
 export interface AssetDetails {

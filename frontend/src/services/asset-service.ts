@@ -51,3 +51,31 @@ export const formatAssetValidity = (
   if (issued) return t('decisions:asset.validity.indefiniteFrom', { date: issued });
   return t('decisions:asset.validity.indefinite');
 };
+
+// What the user can do with an asset. Each action is a page of its own under the document:
+// the value is its path, and the key names its texts in the locale (decisions:asset.actions).
+export const ASSET_ACTION_PATHS = {
+  LOST_PERMIT: 'borttappat',
+  PERMIT_RENEWAL: 'fornya',
+} as const;
+
+export type AssetAction = keyof typeof ASSET_ACTION_PATHS;
+
+/** The actions an asset offers right now, by its kind. */
+export const getAssetActions = (asset: Asset | undefined): AssetAction[] => {
+  if (asset?.kind === 'PARKING_PERMIT') {
+    return soonExpiring(asset) ? ['PERMIT_RENEWAL', 'LOST_PERMIT'] : ['LOST_PERMIT'];
+  }
+  return [];
+};
+
+export const findAssetAction = (path: string): AssetAction | undefined => {
+  return (Object.keys(ASSET_ACTION_PATHS) as AssetAction[]).find((action) => ASSET_ACTION_PATHS[action] === path);
+};
+
+const EDITABLE_STATUSES: ReadonlySet<Asset['status']> = new Set(['ACTIVE', 'TEMPORARY']);
+
+/** The details of an asset can only be changed while it is active or temporary. */
+export const isEditableAsset = (asset: Asset | undefined): boolean => {
+  return EDITABLE_STATUSES.has(asset?.status);
+};

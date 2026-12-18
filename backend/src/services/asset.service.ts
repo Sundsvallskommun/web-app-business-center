@@ -1,7 +1,7 @@
 import { MUNICIPALITY_ID, WHITELIST_ASSET_TYPES } from '@/config';
 import { getApiBase } from '@/config/api-config';
 import { Errand, ExtraParameter } from '@/data-contracts/case-data/data-contracts';
-import { Asset, Status } from '@/data-contracts/partyassets/data-contracts';
+import { Asset, AssetJsonParameter, AssetUpdateRequest, Status } from '@/data-contracts/partyassets/data-contracts';
 import { HttpException } from '@/exceptions/HttpException';
 import { AssetDetails, AssetKind, ServiceDetails } from '@/interfaces/asset.interface';
 import { asOwned, Owned } from '@/interfaces/owned';
@@ -121,6 +121,28 @@ export const findOwnedAsset = async (
 
   const assets = await fetchOwnedAssets(partyId, user, signal, api);
   return assets.find(asset => asset.id === id);
+};
+
+const EDITABLE_STATUSES: ReadonlySet<Status> = new Set([Status.ACTIVE, Status.TEMPORARY]);
+
+/** partyassets only lets the parameters of an active or temporary asset be changed. */
+export const isEditableAsset = (asset: Asset): boolean => {
+  return !!asset?.status && EDITABLE_STATUSES.has(asset.status);
+};
+
+/**
+ * Replace the JSON parameters of an asset. partyassets has no way to change a part of them, so
+ * the whole set is sent: build it from an asset that was read just before this call, to carry
+ * over what someone else may have changed in the meantime.
+ */
+export const updateAssetJsonParameters = async (
+  asset: Owned<Asset>,
+  jsonParameters: AssetJsonParameter[],
+  user: User,
+  api: Pick<ApiService, 'patch'> = defaultApi,
+): Promise<void> => {
+  const url = `${getApiBase('partyassets')}/${MUNICIPALITY_ID}/assets/${asset.id}`;
+  await api.patch<unknown, AssetUpdateRequest>({ url, data: { jsonParameters } }, user);
 };
 
 const normalizeArray = (values: unknown): string[] => {

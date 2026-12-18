@@ -20,7 +20,7 @@ import {
 import axios from 'axios';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
-import { ArrowLeft, Trash2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useContext, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -150,24 +150,7 @@ export default function AotResponsibleStaff({ onClose }: Readonly<{ onClose: () 
           >
             {text('listHeading')}
           </h2>
-          <AotStaffPersons
-            staff={{ role, persons }}
-            action={(person) =>
-              persons.length > 1 ? (
-                <Button
-                  size="sm"
-                  variant="tertiary"
-                  leftIcon={<Icon icon={<Trash2 />} />}
-                  onClick={() => onRemove(person)}
-                  disabled={removePerson.isPending}
-                  aria-label={t('decisions:aot.responsibleStaff.removeNamed', { name: nameOf(person) })}
-                  data-cy="responsible-staff-remove"
-                >
-                  {t('decisions:aot.responsibleStaff.remove')}
-                </Button>
-              ) : null
-            }
-          />
+          <AotStaffPersons staff={{ role, persons }} onRemove={onRemove} removing={removePerson.isPending} />
           {persons.length === 1 ? (
             <p className="mt-12 mb-0 text-small text-dark-secondary" data-cy="responsible-staff-last">
               {text('lastOne')}

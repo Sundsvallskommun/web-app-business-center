@@ -1,9 +1,10 @@
 'use client';
 
 import { AotResponsiblePerson, AotResponsibleStaff } from '@data-contracts/backend/data-contracts';
+import { Button, Icon } from '@sk-web-gui/react';
 import dayjs from 'dayjs';
 import 'dayjs/locale/sv';
-import { ReactNode } from 'react';
+import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export const nameOf = (person: AotResponsiblePerson) => [person.firstName, person.lastName].filter(Boolean).join(' ');
@@ -19,13 +20,18 @@ const addedText = ({ addedAt, fromDate }: AotResponsiblePerson) => {
  * The persons responsible for the serving of an alcohol permit, or for the sales of a farm sales
  * permit: the name and the date of birth of each, and when the person was added. Shown the same
  * way on the document and where the persons are changed.
+ *
+ * With `onRemove` each person is a card of its own with a button to remove it, except the last
+ * person left, who cannot be removed.
  */
 export default function AotStaffPersons({
   staff,
-  action,
+  onRemove,
+  removing = false,
 }: Readonly<{
   staff: AotResponsibleStaff;
-  action?: (person: AotResponsiblePerson) => ReactNode;
+  onRemove?: (person: AotResponsiblePerson) => void;
+  removing?: boolean;
 }>) {
   const { t } = useTranslation('decisions');
 
@@ -38,7 +44,7 @@ export default function AotStaffPersons({
   }
 
   return (
-    <ul className={`m-0 p-0 list-none flex flex-col ${action ? 'gap-12' : 'gap-16'}`}>
+    <ul className={`m-0 p-0 list-none flex flex-col ${onRemove ? 'gap-12' : 'gap-16'}`}>
       {staff.persons.map((person) => {
         const added = addedText(person);
 
@@ -46,7 +52,7 @@ export default function AotStaffPersons({
           <li
             key={`${nameOf(person)} ${person.dateOfBirth}`}
             className={`flex flex-wrap items-center justify-between gap-x-24 gap-y-8${
-              action ? ' rounded-12 bg-vattjom-background-100 px-16 py-12 desktop:px-24 desktop:py-16' : ''
+              onRemove ? ' rounded-12 bg-vattjom-background-100 px-16 py-12 desktop:px-24 desktop:py-16' : ''
             }`}
             data-cy="responsible-staff-person"
           >
@@ -60,7 +66,19 @@ export default function AotStaffPersons({
                 </span>
               ) : null}
             </div>
-            {action?.(person)}
+            {onRemove && staff.persons.length > 1 ? (
+              <Button
+                size="sm"
+                variant="tertiary"
+                leftIcon={<Icon icon={<Trash2 />} />}
+                onClick={() => onRemove(person)}
+                disabled={removing}
+                aria-label={t('decisions:aot.responsibleStaff.removeNamed', { name: nameOf(person) })}
+                data-cy="responsible-staff-remove"
+              >
+                {t('decisions:aot.responsibleStaff.remove')}
+              </Button>
+            ) : null}
           </li>
         );
       })}

@@ -38,7 +38,7 @@ export const CaseTableCard: React.FC<{ item: ICaseStatusResponse }> = ({ item })
           </div>
         </div>
         <div className="list-item-card-button">
-          <Button as="span" size="lg" variant="tertiary" showBackground={false} iconButton aria-label="Gå till beslut">
+          <Button as="span" size="lg" variant="tertiary" showBackground={false} iconButton aria-hidden="true">
             <Icon icon={<ChevronRight />} />
           </Button>
         </div>

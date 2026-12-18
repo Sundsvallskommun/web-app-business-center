@@ -17,6 +17,7 @@ const allowedNamespaces: ReadonlySet<string> = new Set([
   SupportManagementNamespace.BOU,
   SupportManagementNamespace.SERVICECENTERFINANCE,
   SupportManagementNamespace.SALARYANDPENSION,
+  SupportManagementNamespace.AOT,
 ]);
 
 const normalizeCaseType = (caseType: string): string => caseType.trim().toLowerCase();

@@ -3,6 +3,7 @@ export enum SupportManagementNamespace {
   BOU = 'BOU',
   SERVICECENTERFINANCE = 'SERVICECENTERFINANCE',
   SALARYANDPENSION = 'SALARYANDPENSION',
+  AOT = 'AOT',
 }
 
 export enum SalaryAndPensionCaseType {

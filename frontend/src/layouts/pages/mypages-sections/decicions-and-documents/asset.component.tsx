@@ -2,20 +2,19 @@
 
 import { Card } from '@components/cards/card.component';
 import { DocumentDetails } from '@data-contracts/backend/data-contracts';
-import { getAssetStatusProps } from '@services/asset-service';
+import { getAssetActions, getAssetStatusProps } from '@services/asset-service';
 import { DocumentFact, getDocumentFacts, getDocumentSubtitle } from '@services/document-service';
 import { useAppContext } from '@contexts/app.context';
 import { Divider, Icon, Label } from '@sk-web-gui/react';
 import { getRepresentingModeRoute } from '@utils/representingModeRoute';
 import { FileCheck2 } from 'lucide-react';
 import Link from 'next/link';
-import { ReactNode, useContext, useState } from 'react';
+import { ReactNode, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AssetsContext } from './asset-layout.component';
 import ByggrDetails from './byggr-details.component';
-import ParkingPermitLost from './parkingpermits/parkingpermit-lost.component';
-import ParkingPermitRenewal from './parkingpermits/parkingpermit-renewal.component';
-import PartyassetsDetails, { EditingMode } from './partyassets-details.component';
+import DocumentActions from './document-actions.component';
+import PartyassetsDetails from './partyassets-details.component';
 
 const DocumentHeader = ({
   document,
@@ -83,28 +82,28 @@ const DocumentFacts = ({ facts }: Readonly<{ facts: DocumentFact[] }>) => {
 export default function Asset() {
   const { t } = useTranslation('decisions');
   const { document, assetData } = useContext(AssetsContext);
-  const [editing, setEditing] = useState<EditingMode>(null);
 
   if (!document) return null;
-  if (editing === 'PERMIT_RENEWAL') return <ParkingPermitRenewal setIsEditing={setEditing} />;
-  if (editing === 'LOST_PERMIT') return <ParkingPermitLost setIsEditing={setEditing} />;
 
   return (
-    <Card>
-      <DocumentHeader document={document} subtitle={getDocumentSubtitle(document, t)}>
-        {assetData?.service?.isWinterService ? (
-          <Label rounded inverted color="info">
-            {t('decisions:asset.service.winterService')}
-          </Label>
-        ) : null}
-      </DocumentHeader>
-      <Divider className="my-0" />
-      <DocumentFacts facts={getDocumentFacts(document, assetData, t)} />
-      {document.source === 'BYGGR' ? (
-        <ByggrDetails document={document} />
-      ) : (
-        <PartyassetsDetails document={document} asset={assetData} setEditing={setEditing} />
-      )}
-    </Card>
+    <>
+      <Card>
+        <DocumentHeader document={document} subtitle={getDocumentSubtitle(document, t)}>
+          {assetData?.service?.isWinterService ? (
+            <Label rounded inverted color="info">
+              {t('decisions:asset.service.winterService')}
+            </Label>
+          ) : null}
+        </DocumentHeader>
+        <Divider className="my-0" />
+        <DocumentFacts facts={getDocumentFacts(document, assetData, t)} />
+        {document.source === 'BYGGR' ? (
+          <ByggrDetails document={document} />
+        ) : (
+          <PartyassetsDetails document={document} asset={assetData} />
+        )}
+      </Card>
+      <DocumentActions documentId={document.id} actions={getAssetActions(assetData)} />
+    </>
   );
 }

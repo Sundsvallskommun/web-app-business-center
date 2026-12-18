@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { RepresentingMode } from '../../interfaces/app';
 import { titleCase } from '../../utils/title-caser';
 import { useAppContext } from '../../contexts/app.context';
+import { getRepresentingModeRoute } from '../../utils/representingModeRoute';
 
 export const UserMenu = () => {
   const { t } = useTranslation('common');
@@ -40,7 +41,7 @@ export const UserMenu = () => {
                 <Button
                   className="!justify-between"
                   onClick={() => {
-                    router.push('profil');
+                    router.push(`${getRepresentingModeRoute(representingMode)}/profil`);
                   }}
                   data-cy="user-menu-profile-button"
                 >

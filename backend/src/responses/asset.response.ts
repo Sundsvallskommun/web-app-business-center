@@ -1,5 +1,6 @@
 import { Status } from '@/data-contracts/partyassets/data-contracts';
 import {
+  AotContact as AotContactType,
   AotDetails as AotDetailsType,
   ASSET_DETAIL_LAYOUTS,
   ASSET_KINDS,
@@ -71,6 +72,15 @@ class AssetDetailSection implements AssetDetailSectionType {
   fields!: AssetDetailField[];
 }
 
+class AotContact implements AotContactType {
+  @IsString()
+  @IsOptional()
+  phoneNumber?: string;
+  @IsString()
+  @IsOptional()
+  emailAddress?: string;
+}
+
 class AotDetails implements AotDetailsType {
   @IsString()
   @IsOptional()
@@ -78,6 +88,9 @@ class AotDetails implements AotDetailsType {
   @ValidateNested({ each: true })
   @Type(() => AssetDetailSection)
   sections!: AssetDetailSection[];
+  @ValidateNested()
+  @Type(() => AotContact)
+  contact!: AotContact;
 }
 
 // DTO mirroring the part of the external partyassets `Asset` contract that the

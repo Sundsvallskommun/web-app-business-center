@@ -59,7 +59,7 @@ describe('byggR document', () => {
 
     // Nothing from the partyassets view leaks into the byggR view
     cy.get('main').contains('Kortnummer').should('not.exist');
-    cy.get('[data-cy="report-lost-permit-button"]').should('not.exist');
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').should('not.exist');
 
     // Every decision document in one flat list, newest decision first, each naming its decision
     cy.get('[data-cy="document-decisions"]').should('not.exist');

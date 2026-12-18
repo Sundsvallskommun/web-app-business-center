@@ -30,15 +30,15 @@ describe('Report Lost Parking Permit', () => {
     navigateToAssetPage();
 
     // Verify lost permit button is visible
-    cy.get('[data-cy="report-lost-permit-button"]').should('be.visible');
-    cy.contains('button', 'Anmäl borttappat tillstånd').should('be.visible');
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').should('be.visible');
+    cy.contains('a', 'Anmäla borttappat tillstånd').should('be.visible');
   });
 
   it('should navigate to info page when clicking report lost permit button', () => {
     navigateToAssetPage();
 
     // Click report lost permit button
-    cy.get('[data-cy="report-lost-permit-button"]').click();
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').click();
 
     // Verify info page content
     cy.contains('h1', 'Anmäl borttappat parkeringstillstånd').should('be.visible');
@@ -57,7 +57,7 @@ describe('Report Lost Parking Permit', () => {
   it('should go back from info page to asset view', () => {
     navigateToAssetPage();
 
-    cy.get('[data-cy="report-lost-permit-button"]').click();
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').click();
     cy.contains('h1', 'Anmäl borttappat parkeringstillstånd').should('be.visible');
 
     cy.contains('button', 'Tillbaka').click();
@@ -70,7 +70,7 @@ describe('Report Lost Parking Permit', () => {
   it('should display form with all required fields', () => {
     navigateToAssetPage();
 
-    cy.get('[data-cy="report-lost-permit-button"]').click();
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').click();
     cy.contains('button', 'Påbörja anmälan').click();
 
     // Verify form header and subtitle
@@ -95,7 +95,7 @@ describe('Report Lost Parking Permit', () => {
   it('should cancel form and return to info page', () => {
     navigateToAssetPage();
 
-    cy.get('[data-cy="report-lost-permit-button"]').click();
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').click();
     cy.contains('button', 'Påbörja anmälan').click();
 
     // Verify on form page
@@ -111,7 +111,7 @@ describe('Report Lost Parking Permit', () => {
   it('should submit lost permit report successfully', () => {
     navigateToAssetPage();
 
-    cy.get('[data-cy="report-lost-permit-button"]').click();
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').click();
     cy.contains('button', 'Påbörja anmälan').click();
 
     // Fill out the form
@@ -147,7 +147,7 @@ describe('Report Lost Parking Permit', () => {
   it('should submit with a single file attachment', () => {
     navigateToAssetPage();
 
-    cy.get('[data-cy="report-lost-permit-button"]').click();
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').click();
     cy.contains('button', 'Påbörja anmälan').click();
 
     // Fill out the form
@@ -194,7 +194,7 @@ describe('Report Lost Parking Permit', () => {
   it('should submit with multiple file attachments', () => {
     navigateToAssetPage();
 
-    cy.get('[data-cy="report-lost-permit-button"]').click();
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').click();
     cy.contains('button', 'Påbörja anmälan').click();
 
     // Fill out the form
@@ -241,7 +241,7 @@ describe('Report Lost Parking Permit', () => {
   it('should allow removing uploaded files', () => {
     navigateToAssetPage();
 
-    cy.get('[data-cy="report-lost-permit-button"]').click();
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').click();
     cy.contains('button', 'Påbörja anmälan').click();
 
     // Upload a file
@@ -268,7 +268,7 @@ describe('Report Lost Parking Permit', () => {
   it('should cancel submission in confirm dialog', () => {
     navigateToAssetPage();
 
-    cy.get('[data-cy="report-lost-permit-button"]').click();
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').click();
     cy.contains('button', 'Påbörja anmälan').click();
 
     // Fill required field
@@ -287,7 +287,7 @@ describe('Report Lost Parking Permit', () => {
   it('should return to asset view from success page', () => {
     navigateToAssetPage();
 
-    cy.get('[data-cy="report-lost-permit-button"]').click();
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').click();
     cy.contains('button', 'Påbörja anmälan').click();
 
     // Fill and submit form
@@ -307,7 +307,7 @@ describe('Report Lost Parking Permit', () => {
   it('should validate required police report number field', () => {
     navigateToAssetPage();
 
-    cy.get('[data-cy="report-lost-permit-button"]').click();
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').click();
     cy.contains('button', 'Påbörja anmälan').click();
 
     // Try to submit without filling required field
@@ -326,7 +326,7 @@ describe('Report Lost Parking Permit', () => {
       body: { message: 'Internal server error' },
     }).as('reportLostPermitError');
 
-    cy.get('[data-cy="report-lost-permit-button"]').click();
+    cy.get('[data-cy="document-action-LOST_PERMIT"]').click();
     cy.contains('button', 'Påbörja anmälan').click();
 
     // Fill and submit form

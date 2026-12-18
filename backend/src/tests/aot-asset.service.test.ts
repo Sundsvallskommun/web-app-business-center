@@ -1,6 +1,6 @@
 import { Asset } from '@/data-contracts/partyassets/data-contracts';
 import { asOwned, Owned } from '@/interfaces/owned';
-import { toAotDetails, toAotPresentation, toAotSections } from '@/services/aot-asset.service';
+import { toAotDetails, toAotPresentation, toAotSections, withAotContact } from '@/services/aot-asset.service';
 import { describe, expect, it } from 'vitest';
 import { mockUser } from './helpers/fixtures';
 
@@ -74,15 +74,19 @@ describe('aot-asset.service', () => {
         expect(sectionOf({ pointOfSale }, 'place')).toEqual({
           id: 'place',
           heading: 'Kiosken',
-          fields: [{ values: ['Testgatan 2'] }, { label: 'Fastighetsbeteckning', values: ['Testfastighet 1:1'] }],
+          fields: [
+            { values: ['Testgatan 2'] },
+            { label: 'Fastighetsbeteckning', values: ['Testfastighet 1:1'] },
+            { labelKey: 'contact', values: [] },
+          ],
         });
       });
 
-      it('leaves out what is missing', () => {
+      it('leaves out what is missing, but not the contact details, which can be changed', () => {
         expect(sectionOf({ premises: { name: 'Baren', address: { city: 'Teststad' } } }, 'place')).toEqual({
           id: 'place',
           heading: 'Baren',
-          fields: [{ values: ['Teststad'] }],
+          fields: [{ values: ['Teststad'] }, { labelKey: 'contact', values: [] }],
         });
       });
     });
@@ -294,7 +298,8 @@ describe('aot-asset.service', () => {
     it('reads the case registration number and the sections', async () => {
       await expect(toAotDetails(aotAsset({ caseRegistrationNumber: 'AOT-2026-000123', premises: { name: 'Baren' } }), mockUser)).resolves.toEqual({
         caseRegistrationNumber: 'AOT-2026-000123',
-        sections: [{ id: 'place', heading: 'Baren', fields: [] }],
+        sections: [{ id: 'place', heading: 'Baren', fields: [{ labelKey: 'contact', values: [] }] }],
+        contact: {},
       });
     });
 
@@ -302,19 +307,63 @@ describe('aot-asset.service', () => {
       await expect(toAotDetails(aotAsset('{"caseRegistrationNumber":"AOT-2026-000123"}'), mockUser)).resolves.toEqual({
         caseRegistrationNumber: 'AOT-2026-000123',
         sections: [],
+        contact: {},
       });
     });
 
     it('leaves out a missing, blank or non-text case registration number', async () => {
-      await expect(toAotDetails(aotAsset({ other: 'x' }), mockUser)).resolves.toEqual({ sections: [] });
-      await expect(toAotDetails(aotAsset({ caseRegistrationNumber: '  ' }), mockUser)).resolves.toEqual({ sections: [] });
-      await expect(toAotDetails(aotAsset({ caseRegistrationNumber: 123 }), mockUser)).resolves.toEqual({ sections: [] });
+      await expect(toAotDetails(aotAsset({ other: 'x' }), mockUser)).resolves.toEqual({ sections: [], contact: {} });
+      await expect(toAotDetails(aotAsset({ caseRegistrationNumber: '  ' }), mockUser)).resolves.toEqual({ sections: [], contact: {} });
+      await expect(toAotDetails(aotAsset({ caseRegistrationNumber: 123 }), mockUser)).resolves.toEqual({ sections: [], contact: {} });
+    });
+
+    it('reads the contact details of the place as they are stored', async () => {
+      const details = await toAotDetails(aotAsset({ pointOfSale: { phoneNumber: '000-000 00 00', emailAddress: 'test@example.com' } }), mockUser);
+
+      expect(details?.contact).toEqual({ phoneNumber: '000-000 00 00', emailAddress: 'test@example.com' });
     });
 
     it('returns undefined when there is no readable JSON parameter', async () => {
       await expect(toAotDetails(asOwned({} as Asset), mockUser)).resolves.toBeUndefined();
       await expect(toAotDetails(aotAsset('not-json'), mockUser)).resolves.toBeUndefined();
       await expect(toAotDetails(aotAsset(['a']), mockUser)).resolves.toBeUndefined();
+    });
+  });
+
+  describe('withAotContact', () => {
+    const contact = { phoneNumber: '070-000 00 00', emailAddress: ' test@example.com ' };
+    const asset = (value: unknown): Owned<Asset> =>
+      asOwned({
+        jsonParameters: [
+          { key: 'aot', schemaId: 'schema-1', value },
+          { key: 'other', schemaId: 'schema-2', value: { kept: true } },
+        ],
+      } as unknown as Asset);
+
+    it('changes the contact details of the place and keeps everything else', () => {
+      const value = { conditions: 'Testvillkor', premises: { name: 'Testrestaurangen', phoneNumber: '+46600000000' } };
+
+      expect(withAotContact(asset(value), contact)).toEqual([
+        {
+          key: 'aot',
+          schemaId: 'schema-1',
+          value: { conditions: 'Testvillkor', premises: { name: 'Testrestaurangen', phoneNumber: '+46700000000', emailAddress: 'test@example.com' } },
+        },
+        { key: 'other', schemaId: 'schema-2', value: { kept: true } },
+      ]);
+    });
+
+    it('changes a point of sale, also in a value handed over as a JSON string', () => {
+      const value = JSON.stringify({ pointOfSale: { name: 'Testbutiken' } });
+
+      expect(withAotContact(asset(value), { ...contact, phoneNumber: '0046700000000' })?.[0].value).toEqual({
+        pointOfSale: { name: 'Testbutiken', phoneNumber: '+46700000000', emailAddress: 'test@example.com' },
+      });
+    });
+
+    it('returns undefined when the asset has no place to change', () => {
+      expect(withAotContact(asset({ conditions: 'Testvillkor' }), contact)).toBeUndefined();
+      expect(withAotContact(asOwned({} as Asset), contact)).toBeUndefined();
     });
   });
 });

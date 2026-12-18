@@ -1,7 +1,7 @@
 'use client';
 
 import { AssetDetailField, AssetDetailSection } from '@data-contracts/backend/data-contracts';
-import { Fragment } from 'react';
+import { Fragment, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -21,8 +21,11 @@ import { useTranslation } from 'react-i18next';
  * A section laid out in COLUMNS puts its fields four to a row on desktop, each column as wide
  * as its content needs and the room left over shared between them; a field marked `wide`
  * takes a row of its own.
+ *
+ * `renderField` lets the caller render a field itself, as when one can be changed in place. A
+ * field it returns nothing for is rendered as usual.
  */
-const Values = ({ values }: Readonly<{ values: string[] }>) => {
+export const Values = ({ values }: Readonly<{ values: string[] }>) => {
   if (values.length === 0) return null;
   if (values.length === 1) return <p className="m-0 break-words [word-break:break-word]">{values[0]}</p>;
 
@@ -37,7 +40,13 @@ const Values = ({ values }: Readonly<{ values: string[] }>) => {
   );
 };
 
-export default function AssetSections({ sections }: Readonly<{ sections: AssetDetailSection[] }>) {
+export default function AssetSections({
+  sections,
+  renderField,
+}: Readonly<{
+  sections: AssetDetailSection[];
+  renderField?: (field: AssetDetailField, label: string) => ReactNode;
+}>) {
   const { t } = useTranslation('decisions');
 
   if (sections.length === 0) return null;
@@ -69,14 +78,18 @@ export default function AssetSections({ sections }: Readonly<{ sections: AssetDe
                 key={field.label ?? field.labelKey ?? index}
                 className={`flex flex-col items-start gap-4 min-w-0${field.wide ? ' col-span-full' : ''}`}
               >
-                {labelOf(field) ? <h3 className="text-base font-bold m-0">{labelOf(field)}</h3> : null}
-                <Values values={field.values} />
-                {field.groups?.map((group, groupIndex) => (
-                  <Fragment key={group.label ?? groupIndex}>
-                    {group.label ? <h4 className="text-base font-bold m-0 mt-12">{group.label}</h4> : null}
-                    <Values values={group.values} />
-                  </Fragment>
-                ))}
+                {renderField?.(field, labelOf(field)) ?? (
+                  <>
+                    {labelOf(field) ? <h3 className="text-base font-bold m-0">{labelOf(field)}</h3> : null}
+                    <Values values={field.values} />
+                    {field.groups?.map((group, groupIndex) => (
+                      <Fragment key={group.label ?? groupIndex}>
+                        {group.label ? <h4 className="text-base font-bold m-0 mt-12">{group.label}</h4> : null}
+                        <Values values={group.values} />
+                      </Fragment>
+                    ))}
+                  </>
+                )}
               </div>
             ))}
           </div>

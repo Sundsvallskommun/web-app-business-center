@@ -50,7 +50,17 @@
     },
     "decided": "Beslutad",
     "validityPeriod": "Giltighetstid",
-    "reportLostPermit": "Anmäl borttappat tillstånd",
+    "actions": {
+      "heading": "Jag skulle vilja",
+      "PERMIT_RENEWAL": {
+        "title": "Förlänga parkeringstillståndet",
+        "description": "Ansök om att förlänga giltighetstiden för ditt parkeringstillstånd."
+      },
+      "LOST_PERMIT": {
+        "title": "Anmäla borttappat tillstånd",
+        "description": "Anmäl att ditt parkeringstillstånd är borttappat eller stulet."
+      }
+    },
     "validity": {
       "indefinite": "Tillsvidare",
       "indefiniteFrom": "Tillsvidare (fr.o.m. {{date}})",
@@ -67,10 +77,24 @@
       "comment": "Kommentar"
     }
   },
+  "aot": {
+    "contact": {
+      "edit": "Ändra kontaktuppgifter",
+      "none": "Inga kontaktuppgifter",
+      "phoneNumber": "Telefonnummer",
+      "phoneNumberInvalid": "Fyll i ett giltigt telefonnummer med minst sju siffror, till exempel 0731234567, +46731234567 eller 0046731234567.",
+      "emailAddress": "E-postadress",
+      "emailAddressInvalid": "Fyll i en giltig e-postadress i formatet namn@mail.se",
+      "cancel": "Avbryt",
+      "save": "Spara",
+      "saving": "Sparar",
+      "saved": "Kontaktuppgifterna har sparats.",
+      "error": "Något gick fel när kontaktuppgifterna skulle sparas. Försök igen senare."
+    }
+  },
   "parkingPermit": {
     "renewal": {
       "title": "Ansök om att förlänga parkeringstillstånd",
-      "extendValidity": "Förläng giltighet",
       "alertDescription": "Giltighetstiden för ditt parkeringstillstånd {{pastTense}} den {{date}}. Om du fortfarande vill ha ett parkeringstillstånd kan du ansöka om att förlänga det.",
       "info": {
         "title": "Innan du ansöker",

@@ -54,3 +54,14 @@ export const isValidUrl = (string: string) => {
   }
   return url.protocol === 'http:' || url.protocol === 'https:';
 };
+
+export const toInternationalPhoneNumber = (phoneNumber: string): string => {
+  const digits = phoneNumber
+    .trim()
+    .replace(/[\s-]/g, '')
+    .replace(/^0{3,}/, '00');
+
+  if (digits.startsWith('00')) return digits.replace(/^00/, '+');
+  if (digits.startsWith('0')) return digits.replace(/^0/, '+46');
+  return digits;
+};

@@ -115,7 +115,7 @@ describe('partyassets.source', () => {
 
     it('carries the details read for an AOT asset', () => {
       const document = toDocument(asOwned(asset({ type: 'AlcoholServingPermit' })), {
-        aot: { caseRegistrationNumber: 'AOT-2026-000123', sections: [] },
+        aot: { caseRegistrationNumber: 'AOT-2026-000123', sections: [], contact: {} },
       });
 
       expect(document.asset).toMatchObject({ kind: 'AOT', aot: { caseRegistrationNumber: 'AOT-2026-000123', sections: [] } });

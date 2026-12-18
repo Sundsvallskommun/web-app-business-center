@@ -1,9 +1,10 @@
-import { Asset } from '@/data-contracts/partyassets/data-contracts';
-import { AotDetails, AssetDetailField, AssetDetailLayout, AssetDetailSection } from '@/interfaces/asset.interface';
+import { Asset, AssetJsonParameter } from '@/data-contracts/partyassets/data-contracts';
+import { AotContact, AotDetails, AssetDetailField, AssetDetailLayout, AssetDetailSection } from '@/interfaces/asset.interface';
 import { Owned } from '@/interfaces/owned';
 import { User } from '@/interfaces/users.interface';
 import { getRjsfSchema, optionTitle, propertyTitle, propertyValues, RjsfSchema } from '@/services/jsonschema.service';
 import { readJsonParameterValue } from '@/utils/asset-json-parameter';
+import { toInternationalPhoneNumber } from '@/utils/util';
 import dayjs from 'dayjs';
 import 'dayjs/locale/sv';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
@@ -74,24 +75,30 @@ const dateText = (value: unknown, format: string): string | undefined => {
 const clockText = (value: unknown): string | undefined => text(value)?.replace(':', '.');
 
 /** The place the permit is for: the premises of an alcohol permit, the point of sale of a tobacco permit. */
+// Where the asset keeps the place it is for: the premises of a serving permit, or a point of sale.
+const placeKey = (value: Json | undefined): 'premises' | 'pointOfSale' | undefined => {
+  const isObject = (entry: unknown): boolean => !!entry && typeof entry === 'object' && !Array.isArray(entry);
+  return isObject(value?.premises) ? 'premises' : isObject(value?.pointOfSale) ? 'pointOfSale' : undefined;
+};
+
 const placeSection = (asset: AotAsset): AssetDetailSection | undefined => {
-  const place = asset.value.premises ? 'premises' : 'pointOfSale';
+  const place = placeKey(asset.value);
+  if (!place) return undefined;
+
   const [name] = read(asset, place, 'name');
   const [restaurantNumber] = read(asset, place, 'restaurantNumber');
   const [street] = read(asset, place, 'address', 'street');
   const [postalCode] = read(asset, place, 'address', 'postalCode');
   const [city] = read(asset, place, 'address', 'city');
 
-  return section(
-    'place',
-    [
-      field([joined([street, joined([postalCode, city], ' ')], ', ')]),
-      shown(asset, place, 'propertyDesignation'),
-      // The schema has no title for the phone number and the email address together.
-      { ...field([...read(asset, place, 'phoneNumber'), ...read(asset, place, 'emailAddress')]), labelKey: 'contact' },
-    ],
-    { heading: joined([name, restaurantNumber], ', ') },
-  );
+  const details = section('place', [field([joined([street, joined([postalCode, city], ' ')], ', ')]), shown(asset, place, 'propertyDesignation')], {
+    heading: joined([name, restaurantNumber], ', '),
+  });
+  // The schema has no title for the phone number and the email address together. Their field is
+  // there also when both are missing, since they can be changed where they are shown.
+  const contact = { ...field([...read(asset, place, 'phoneNumber'), ...read(asset, place, 'emailAddress')]), labelKey: 'contact' };
+
+  return { id: 'place', ...details, fields: [...(details?.fields ?? []), contact] };
 };
 
 const isOutdoor = (entry: Json): boolean => entry.location === 'OUTDOOR';
@@ -198,7 +205,7 @@ export const toAotSections = (value: Json, schema: RjsfSchema | null): AssetDeta
  */
 export const toAotPresentation = (asset: Owned<Asset>, title: string): { title: string; subtitle?: string } => {
   const value = readJsonParameterValue(asset);
-  const [place] = propertyValues(null, value, value?.premises ? 'premises' : 'pointOfSale', 'name');
+  const [place] = propertyValues(null, value, placeKey(value) ?? 'pointOfSale', 'name');
   const [decided] = propertyValues(null, value, 'decision', 'decisionDate');
   const date = dateText(asset.type?.endsWith('Notification') ? asset.issued : (decided ?? asset.issued), 'D MMMM YYYY');
 
@@ -217,5 +224,36 @@ export const toAotDetails = async (asset: Owned<Asset>, user: User): Promise<Aot
   const schema = schemaId ? await getRjsfSchema(schemaId, user) : null;
   const [caseRegistrationNumber] = propertyValues(schema, value, 'caseRegistrationNumber');
 
-  return { ...(caseRegistrationNumber && { caseRegistrationNumber }), sections: toAotSections(value, schema) };
+  return { ...(caseRegistrationNumber && { caseRegistrationNumber }), sections: toAotSections(value, schema), contact: toAotContact(value) };
+};
+
+const toAotContact = (value: Json): AotContact => {
+  const place = placeKey(value) ?? 'pointOfSale';
+  const [phoneNumber] = propertyValues(null, value, place, 'phoneNumber');
+  const [emailAddress] = propertyValues(null, value, place, 'emailAddress');
+
+  return { ...(phoneNumber && { phoneNumber }), ...(emailAddress && { emailAddress }) };
+};
+
+/**
+ * The JSON parameters of an AOT asset with the contact details of its place changed and
+ * everything else as it is. partyassets replaces all JSON parameters on an update, so this is
+ * the whole set to send. The phone number is stored in international format.
+ *
+ * @param asset an asset whose ownership has been established, read just before the update
+ * @returns the JSON parameters to send, or undefined when the asset has no place to change
+ */
+export const withAotContact = (asset: Owned<Asset>, contact: Required<AotContact>): AssetJsonParameter[] | undefined => {
+  const [parameter, ...others] = asset.jsonParameters ?? [];
+  const value = readJsonParameterValue(asset);
+  const place = placeKey(value);
+  if (!parameter || !value || !place) return undefined;
+
+  const changed: Json = {
+    ...(value[place] as Json),
+    phoneNumber: toInternationalPhoneNumber(contact.phoneNumber),
+    emailAddress: contact.emailAddress.trim(),
+  };
+
+  return [{ ...parameter, value: { ...value, [place]: changed } as AssetJsonParameter['value'] }, ...others];
 };

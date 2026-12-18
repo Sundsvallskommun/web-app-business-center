@@ -12,7 +12,8 @@ import { ApiResponse } from '@/interfaces/service';
 import { RepresentingMode } from '@/interfaces/representing.interface';
 import { User } from '@/interfaces/users.interface';
 import authMiddleware from '@/middlewares/auth.middleware';
-import { withAotContact } from '@/services/aot-asset.service';
+import { aotContactChange, readAotContact, withAotContact } from '@/services/aot-asset.service';
+import { logAssetChange } from '@/services/asset-event.service';
 import ApiService from '@/services/api.service';
 import { findSourceErrandForAsset } from '@/services/asset-relations.service';
 import {
@@ -291,6 +292,8 @@ export class AssetsController {
       logger.error('Error updating contact details of asset', error);
       throw new HttpException(500, 'Something went wrong');
     }
+
+    await logAssetChange(asset, aotContactChange(readAotContact(asset), readAotContact({ jsonParameters })), req.user);
 
     return { data: { success: true }, message: 'success' };
   }

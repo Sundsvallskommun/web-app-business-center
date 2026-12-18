@@ -1,6 +1,7 @@
 import { Asset, AssetJsonParameter } from '@/data-contracts/partyassets/data-contracts';
 import { AotContact, AotDetails, AssetDetailField, AssetDetailLayout, AssetDetailSection } from '@/interfaces/asset.interface';
 import { Owned } from '@/interfaces/owned';
+import { AssetChange, changedFields } from '@/services/asset-event.service';
 import { User } from '@/interfaces/users.interface';
 import { getRjsfSchema, optionTitle, propertyTitle, propertyValues, RjsfSchema } from '@/services/jsonschema.service';
 import { readJsonParameterValue } from '@/utils/asset-json-parameter';
@@ -236,6 +237,15 @@ const toAotContact = (value: Json): AotContact => {
   const [emailAddress] = propertyValues(null, value, place, 'emailAddress');
 
   return { ...(phoneNumber && { phoneNumber }), ...(emailAddress && { emailAddress }) };
+};
+
+/** The contact details of the place in a set of JSON parameters, as they are stored. */
+export const readAotContact = (asset: Pick<Asset, 'jsonParameters'>): AotContact => {
+  return toAotContact(readJsonParameterValue(asset) ?? {});
+};
+
+export const aotContactChange = (before: AotContact, after: AotContact): AssetChange => {
+  return { sourceType: 'AOT', subType: 'CONTACT', message: 'Kontaktuppgifter ändrade', fields: changedFields({ ...before }, { ...after }) };
 };
 
 /**

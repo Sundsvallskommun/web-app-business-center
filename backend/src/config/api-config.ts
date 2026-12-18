@@ -64,6 +64,10 @@ export const APIS = [
     name: 'byggrintegrator',
     version: '2.5',
   },
+  {
+    name: 'eventlog',
+    version: '2.3',
+  },
 ] as const;
 
 export const getApiBase = (name: string) => {

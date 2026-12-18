@@ -78,7 +78,10 @@ const clockText = (value: unknown): string | undefined => text(value)?.replace('
 // Where the asset keeps the place it is for: the premises of a serving permit, or a point of sale.
 const placeKey = (value: Json | undefined): 'premises' | 'pointOfSale' | undefined => {
   const isObject = (entry: unknown): boolean => !!entry && typeof entry === 'object' && !Array.isArray(entry);
-  return isObject(value?.premises) ? 'premises' : isObject(value?.pointOfSale) ? 'pointOfSale' : undefined;
+
+  if (isObject(value?.premises)) return 'premises';
+  if (isObject(value?.pointOfSale)) return 'pointOfSale';
+  return undefined;
 };
 
 const placeSection = (asset: AotAsset): AssetDetailSection | undefined => {

@@ -63,12 +63,10 @@ export type AssetAction = keyof typeof ASSET_ACTION_PATHS;
 
 /** The actions an asset offers right now, by its kind. */
 export const getAssetActions = (asset: Asset | undefined): AssetAction[] => {
-  switch (asset?.kind) {
-    case 'PARKING_PERMIT':
-      return soonExpiring(asset) ? ['PERMIT_RENEWAL', 'LOST_PERMIT'] : ['LOST_PERMIT'];
-    default:
-      return [];
+  if (asset?.kind === 'PARKING_PERMIT') {
+    return soonExpiring(asset) ? ['PERMIT_RENEWAL', 'LOST_PERMIT'] : ['LOST_PERMIT'];
   }
+  return [];
 };
 
 export const findAssetAction = (path: string): AssetAction | undefined => {

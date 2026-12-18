@@ -228,24 +228,10 @@ describe('aot-asset.service', () => {
       });
     });
 
-    describe('responsibleStaff', () => {
-      it('lists the responsible staff by name only', () => {
-        const responsibleServingStaff = [
-          { firstName: 'Test', lastName: 'Testsson', dateOfBirth: '1980-01-01' },
-          { firstName: 'Exempel' },
-          { dateOfBirth: '1990-01-01' },
-        ];
+    it('has no section for the responsible staff, who are sent as they are', () => {
+      const responsibleServingStaff = [{ firstName: 'Test', lastName: 'Testsson', dateOfBirth: '1980-01-01' }];
 
-        expect(sectionOf({ responsibleServingStaff }, 'responsibleStaff')).toEqual({
-          id: 'responsibleStaff',
-          heading: 'Serveringsansvarig personal',
-          fields: [{ values: ['Test Testsson', 'Exempel'] }],
-        });
-      });
-
-      it('is left out when nobody is named', () => {
-        expect(sectionOf({ responsibleServingStaff: [{ dateOfBirth: '1990-01-01' }] }, 'responsibleStaff')).toBeUndefined();
-      });
+      expect(sectionOf({ responsibleServingStaff }, 'responsibleStaff')).toBeUndefined();
     });
 
     it('ignores values of the wrong shape', () => {
@@ -259,19 +245,20 @@ describe('aot-asset.service', () => {
     const asset = (type: string, value: unknown, issued?: string): Owned<Asset> =>
       asOwned({ type, issued, jsonParameters: [{ value }] } as unknown as Asset);
 
-    it('names the place in the title and dates a permit by its decision', () => {
+    it('has the place as the title and dates a permit by its decision', () => {
       const value = { premises: { name: 'Testrestaurangen' }, decision: { decisionDate: '2024-06-01' } };
 
       expect(toAotPresentation(asset('AlcoholServingPermit', value, '2024-06-10'), 'Serveringstillstånd')).toEqual({
-        title: 'Serveringstillstånd – Testrestaurangen',
+        title: 'Testrestaurangen',
         subtitle: 'Serveringstillstånd · 1 juni 2024',
       });
     });
 
     it('names the point of sale of a tobacco permit', () => {
-      expect(toAotPresentation(asset('TobaccoSalesPermit', { pointOfSale: { name: 'Kiosken' } }), 'Tobakstillstånd').title).toBe(
-        'Tobakstillstånd – Kiosken',
-      );
+      expect(toAotPresentation(asset('TobaccoSalesPermit', { pointOfSale: { name: 'Kiosken' } }), 'Tobakstillstånd')).toEqual({
+        title: 'Kiosken',
+        subtitle: 'Tobakstillstånd',
+      });
     });
 
     it('dates a notification by the day the asset was issued', () => {
@@ -283,9 +270,18 @@ describe('aot-asset.service', () => {
     });
 
     it('dates a permit without a decision date by the day the asset was issued', () => {
-      expect(toAotPresentation(asset('AlcoholServingPermit', {}, '2024-06-10'), 'Serveringstillstånd').subtitle).toBe(
+      const value = { premises: { name: 'Testrestaurangen' } };
+
+      expect(toAotPresentation(asset('AlcoholServingPermit', value, '2024-06-10'), 'Serveringstillstånd').subtitle).toBe(
         'Serveringstillstånd · 10 juni 2024',
       );
+    });
+
+    it('keeps what the asset is as the title when it has no place', () => {
+      expect(toAotPresentation(asset('AlcoholServingPermit', {}, '2024-06-10'), 'Serveringstillstånd')).toEqual({
+        title: 'Serveringstillstånd',
+        subtitle: '10 juni 2024',
+      });
     });
 
     it('adds nothing when the asset has no place and no date', () => {
@@ -300,6 +296,7 @@ describe('aot-asset.service', () => {
         caseRegistrationNumber: 'AOT-2026-000123',
         sections: [{ id: 'place', heading: 'Baren', fields: [{ labelKey: 'contact', values: [] }] }],
         contact: {},
+        responsibleStaff: { role: 'SERVING', persons: [] },
       });
     });
 
@@ -308,13 +305,15 @@ describe('aot-asset.service', () => {
         caseRegistrationNumber: 'AOT-2026-000123',
         sections: [],
         contact: {},
+        responsibleStaff: { role: 'SERVING', persons: [] },
       });
     });
 
     it('leaves out a missing, blank or non-text case registration number', async () => {
-      await expect(toAotDetails(aotAsset({ other: 'x' }), mockUser)).resolves.toEqual({ sections: [], contact: {} });
-      await expect(toAotDetails(aotAsset({ caseRegistrationNumber: '  ' }), mockUser)).resolves.toEqual({ sections: [], contact: {} });
-      await expect(toAotDetails(aotAsset({ caseRegistrationNumber: 123 }), mockUser)).resolves.toEqual({ sections: [], contact: {} });
+      const bare = { sections: [], contact: {}, responsibleStaff: { role: 'SERVING', persons: [] } };
+      await expect(toAotDetails(aotAsset({ other: 'x' }), mockUser)).resolves.toEqual(bare);
+      await expect(toAotDetails(aotAsset({ caseRegistrationNumber: '  ' }), mockUser)).resolves.toEqual(bare);
+      await expect(toAotDetails(aotAsset({ caseRegistrationNumber: 123 }), mockUser)).resolves.toEqual(bare);
     });
 
     it('reads the contact details of the place as they are stored', async () => {

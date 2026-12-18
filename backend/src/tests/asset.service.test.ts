@@ -406,7 +406,7 @@ describe('asset.service', () => {
 
       await expect(toAssetDetails(asset, mockUser)).resolves.toEqual({
         kind: 'AOT',
-        aot: { caseRegistrationNumber: 'AOT-1', sections: [], contact: {} },
+        aot: { caseRegistrationNumber: 'AOT-1', sections: [], contact: {}, responsibleStaff: { role: 'SERVING', persons: [] } },
       });
     });
 

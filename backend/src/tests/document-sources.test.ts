@@ -132,7 +132,7 @@ describe('partyassets.source', () => {
         ),
       );
 
-      expect(document).toMatchObject({ title: 'Serveringstillstånd – Baren', subtitle: 'Serveringstillstånd · 1 juni 2024' });
+      expect(document).toMatchObject({ title: 'Baren', subtitle: 'Serveringstillstånd · 1 juni 2024' });
     });
 
     it('gives other assets no subtitle of their own', () => {

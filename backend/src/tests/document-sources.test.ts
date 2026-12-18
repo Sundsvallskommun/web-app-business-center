@@ -52,6 +52,15 @@ describe('composite ids', () => {
 
 describe('partyassets.source', () => {
   describe('assetTitle', () => {
+    it('uses the title of the asset when it has one', () => {
+      expect(assetTitle(asset({ title: 'Serveringstillstånd' }))).toBe('Serveringstillstånd');
+      expect(assetTitle(asset({ title: 'Serveringstillstånd' }), { restyp: ['Färdtjänst'] } as never)).toBe('Serveringstillstånd');
+    });
+
+    it('ignores a blank title', () => {
+      expect(assetTitle(asset({ title: '  ' }))).toBe('Parkeringstillstånd');
+    });
+
     it('prefers the service type over the description', () => {
       expect(assetTitle(asset(), { restyp: ['Färdtjänst', 'Riksfärdtjänst'] } as never)).toBe('Färdtjänst, Riksfärdtjänst');
     });
@@ -63,6 +72,10 @@ describe('partyassets.source', () => {
   });
 
   describe('toDocument', () => {
+    it('keeps the REVOKED status', () => {
+      expect(toDocument(asOwned(asset({ status: Status.REVOKED }))).status).toBe('REVOKED');
+    });
+
     it('projects the asset onto a document keyed by the errands linked to it', () => {
       const document = toDocument(asOwned(asset()), undefined, ['5115', '1532']);
 
@@ -83,7 +96,7 @@ describe('partyassets.source', () => {
     });
 
     it('carries the client asset as the detail payload without internal fields', () => {
-      const document = toDocument(asOwned(asset({ type: 'FTErrandAssets' })), { restyp: ['Färdtjänst'] } as never);
+      const document = toDocument(asOwned(asset({ type: 'FTErrandAssets' })), { service: { restyp: ['Färdtjänst'] } as never });
 
       expect(document.asset).toMatchObject({
         id: 'asset-1',
@@ -98,6 +111,32 @@ describe('partyassets.source', () => {
     it('carries the kind resolved from the asset type', () => {
       expect(toDocument(asOwned(asset())).asset).toMatchObject({ kind: 'PARKING_PERMIT' });
       expect(toDocument(asOwned(asset())).asset).not.toHaveProperty('service');
+    });
+
+    it('carries the details read for an AOT asset', () => {
+      const document = toDocument(asOwned(asset({ type: 'AlcoholServingPermit' })), {
+        aot: { caseRegistrationNumber: 'AOT-2026-000123', sections: [], contact: {} },
+      });
+
+      expect(document.asset).toMatchObject({ kind: 'AOT', aot: { caseRegistrationNumber: 'AOT-2026-000123', sections: [] } });
+    });
+
+    it('presents an AOT asset by its place and the day it was decided', () => {
+      const document = toDocument(
+        asOwned(
+          asset({
+            type: 'AlcoholServingPermit',
+            title: 'Serveringstillstånd',
+            jsonParameters: [{ value: { premises: { name: 'Baren' }, decision: { decisionDate: '2024-06-01' } } }],
+          } as never),
+        ),
+      );
+
+      expect(document).toMatchObject({ title: 'Serveringstillstånd – Baren', subtitle: 'Serveringstillstånd · 1 juni 2024' });
+    });
+
+    it('gives other assets no subtitle of their own', () => {
+      expect(toDocument(asOwned(asset()))).not.toHaveProperty('subtitle');
     });
 
     it('leaves the status out when it is not one the card can show', () => {

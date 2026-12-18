@@ -1,5 +1,17 @@
 import { Status } from '@/data-contracts/partyassets/data-contracts';
-import { ASSET_KINDS, AssetKind, AssetWithService, ServiceDetails as ServiceDetailsType } from '@/interfaces/asset.interface';
+import {
+  AotContact as AotContactType,
+  AotDetails as AotDetailsType,
+  ASSET_DETAIL_LAYOUTS,
+  ASSET_KINDS,
+  AssetDetailField as AssetDetailFieldType,
+  AssetDetailGroup as AssetDetailGroupType,
+  AssetDetailLayout,
+  AssetDetailSection as AssetDetailSectionType,
+  AssetKind,
+  AssetWithService,
+  ServiceDetails as ServiceDetailsType,
+} from '@/interfaces/asset.interface';
 import { ApiResponse } from '@/interfaces/service';
 import { ParkingPermitRenewalPrefill as ParkingPermitRenewalPrefillType } from '@/services/asset.service';
 import { Type } from 'class-transformer';
@@ -18,6 +30,67 @@ class ServiceDetails implements ServiceDetailsType {
   comment!: string;
   @IsBoolean()
   isWinterService!: boolean;
+}
+
+class AssetDetailGroup implements AssetDetailGroupType {
+  @IsString()
+  @IsOptional()
+  label?: string;
+  @IsString({ each: true })
+  values!: string[];
+}
+
+class AssetDetailField implements AssetDetailFieldType {
+  @IsString()
+  @IsOptional()
+  label?: string;
+  @IsString()
+  @IsOptional()
+  labelKey?: string;
+  @IsString({ each: true })
+  values!: string[];
+  @ValidateNested({ each: true })
+  @Type(() => AssetDetailGroup)
+  @IsOptional()
+  groups?: AssetDetailGroup[];
+  @IsBoolean()
+  @IsOptional()
+  wide?: boolean;
+}
+
+class AssetDetailSection implements AssetDetailSectionType {
+  @IsString()
+  id!: string;
+  @IsString()
+  @IsOptional()
+  heading?: string;
+  @IsIn(ASSET_DETAIL_LAYOUTS)
+  @IsOptional()
+  layout?: AssetDetailLayout;
+  @ValidateNested({ each: true })
+  @Type(() => AssetDetailField)
+  fields!: AssetDetailField[];
+}
+
+class AotContact implements AotContactType {
+  @IsString()
+  @IsOptional()
+  phoneNumber?: string;
+  @IsString()
+  @IsOptional()
+  emailAddress?: string;
+}
+
+class AotDetails implements AotDetailsType {
+  @IsString()
+  @IsOptional()
+  caseRegistrationNumber?: string;
+  @ValidateNested({ each: true })
+  @Type(() => AssetDetailSection)
+  sections!: AssetDetailSection[];
+  @ValidateNested()
+  @Type(() => AotContact)
+  contact!: AotContact;
 }
 
 // DTO mirroring the part of the external partyassets `Asset` contract that the
@@ -67,6 +140,10 @@ export class Asset implements AssetWithService {
   @Type(() => ServiceDetails)
   @IsOptional()
   service?: ServiceDetails;
+  @ValidateNested()
+  @Type(() => AotDetails)
+  @IsOptional()
+  aot?: AotDetails;
 }
 
 export class AssetsApiResponse implements ApiResponse<AssetWithService[]> {

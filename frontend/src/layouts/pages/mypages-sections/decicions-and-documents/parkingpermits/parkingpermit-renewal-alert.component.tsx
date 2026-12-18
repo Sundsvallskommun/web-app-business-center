@@ -1,15 +1,11 @@
 import { useContext } from 'react';
 import { AssetsContext } from '../asset-layout.component';
 import dayjs from 'dayjs';
-import { Button, Icon } from '@sk-web-gui/react';
-import { ArrowRight, Info } from 'lucide-react';
+import { Icon } from '@sk-web-gui/react';
+import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-export default function ParkingPermitRenewalAlert({
-  setIsEditing,
-}: {
-  setIsEditing: React.Dispatch<React.SetStateAction<null | 'PERMIT_RENEWAL' | 'LOST_PERMIT'>>;
-}) {
+export default function ParkingPermitRenewalAlert() {
   const { t } = useTranslation('decisions');
   const { assetData } = useContext(AssetsContext);
 
@@ -24,19 +20,9 @@ export default function ParkingPermitRenewalAlert({
         <div className="mt-6 mb-0">
           <Icon color="vattjom" icon={<Info />} />
         </div>
-        <div>
-          <p className="mb-12">
-            {t('decisions:parkingPermit.renewal.alertDescription', { pastTense, date: prettyEndDate })}
-          </p>
-          <Button
-            className="w-full desktop:w-auto"
-            color="vattjom"
-            rightIcon={<ArrowRight />}
-            onClick={() => setIsEditing('PERMIT_RENEWAL')}
-          >
-            {t('decisions:parkingPermit.renewal.extendValidity')}
-          </Button>
-        </div>
+        <p className="my-6">
+          {t('decisions:parkingPermit.renewal.alertDescription', { pastTense, date: prettyEndDate })}
+        </p>
       </div>
     </div>
   );

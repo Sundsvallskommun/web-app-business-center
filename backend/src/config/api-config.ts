@@ -22,7 +22,7 @@ export const APIS = [
   },
   {
     name: 'partyassets',
-    version: '6.5',
+    version: '6.10',
   },
   {
     name: 'jsonschema',
@@ -63,6 +63,10 @@ export const APIS = [
   {
     name: 'byggrintegrator',
     version: '2.5',
+  },
+  {
+    name: 'eventlog',
+    version: '2.3',
   },
 ] as const;
 

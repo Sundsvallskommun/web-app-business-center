@@ -156,6 +156,42 @@ export interface ServiceDetails {
   isWinterService: boolean;
 }
 
+export interface AssetDetailGroup {
+  label?: string;
+  values: string[];
+}
+
+export interface AssetDetailField {
+  label?: string;
+  labelKey?: string;
+  values: string[];
+  groups?: AssetDetailGroup[];
+  wide?: boolean;
+}
+
+export interface AssetDetailSection {
+  id: string;
+  heading?: string;
+  layout?: 'STACK' | 'COLUMNS';
+  fields: AssetDetailField[];
+}
+
+export interface AotContact {
+  phoneNumber?: string;
+  emailAddress?: string;
+}
+
+export interface AotDetails {
+  caseRegistrationNumber?: string;
+  sections: AssetDetailSection[];
+  contact: AotContact;
+}
+
+export interface AotContactDto {
+  phoneNumber?: string;
+  emailAddress?: string;
+}
+
 export interface Asset {
   id?: string;
   assetId?: string;
@@ -164,12 +200,13 @@ export interface Asset {
   type?: string;
   issued?: string;
   validTo?: string;
-  status?: 'ACTIVE' | 'DRAFT' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY' | 'REPLACED';
+  status?: 'ACTIVE' | 'DRAFT' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY' | 'REPLACED' | 'REVOKED';
   statusReason?: string;
   description?: string;
   replacesId?: string;
-  kind: 'PARKING_PERMIT' | 'PARATRANSIT' | 'OTHER';
+  kind: 'PARKING_PERMIT' | 'PARATRANSIT' | 'AOT' | 'OTHER';
   service?: ServiceDetails;
+  aot?: AotDetails;
 }
 
 export interface AssetsApiResponse {
@@ -423,7 +460,8 @@ export interface DocumentItem {
   id: string;
   source: 'PARTYASSETS' | 'CASEDATA' | 'BYGGR';
   title: string;
-  status?: 'ACTIVE' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY';
+  subtitle?: string;
+  status?: 'ACTIVE' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY' | 'REVOKED';
   issued?: string;
   validTo?: string;
   decisions: DecisionItem[];
@@ -451,7 +489,8 @@ export interface DocumentDetails {
   id: string;
   source: 'PARTYASSETS' | 'CASEDATA' | 'BYGGR';
   title: string;
-  status?: 'ACTIVE' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY';
+  subtitle?: string;
+  status?: 'ACTIVE' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY' | 'REVOKED';
   issued?: string;
   validTo?: string;
   decisions: DecisionItem[];

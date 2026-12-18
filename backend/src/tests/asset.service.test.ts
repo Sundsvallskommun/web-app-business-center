@@ -366,6 +366,19 @@ describe('asset.service', () => {
       expect(resolveAssetKind({ type })).toBe('PARATRANSIT');
     });
 
+    it.each([
+      'AlcoholServingPermit',
+      'TobaccoSalesPermit',
+      'LowAlcoholBeerSalesNotification',
+      'LowAlcoholBeerServingNotification',
+      'LowAlcoholBeerSalesAndServingNotification',
+      'ECigaretteSalesNotification',
+      'TobaccoFreeNicotineProductSalesNotification',
+      'CateringOccasionNotification',
+    ])('resolves %s to AOT', type => {
+      expect(resolveAssetKind({ type })).toBe('AOT');
+    });
+
     it.each([['SOMETHING_ELSE'], ['parkingpermit'], ['toString'], [undefined]])('resolves %s to OTHER', type => {
       expect(resolveAssetKind({ type })).toBe('OTHER');
     });
@@ -383,6 +396,18 @@ describe('asset.service', () => {
 
     it('leaves the service details out when a paratransit asset carries no form data', async () => {
       await expect(toAssetDetails(asOwned({ type: 'FTErrandAssets' } as Asset), mockUser)).resolves.toEqual({ kind: 'PARATRANSIT' });
+    });
+
+    it('reads the AOT details of an AOT asset, and not as service details', async () => {
+      const asset = asOwned({
+        type: 'AlcoholServingPermit',
+        jsonParameters: [{ value: { type: 'A', caseRegistrationNumber: 'AOT-1' } }],
+      } as unknown as Asset);
+
+      await expect(toAssetDetails(asset, mockUser)).resolves.toEqual({
+        kind: 'AOT',
+        aot: { caseRegistrationNumber: 'AOT-1', sections: [], contact: {} },
+      });
     });
 
     it.each([

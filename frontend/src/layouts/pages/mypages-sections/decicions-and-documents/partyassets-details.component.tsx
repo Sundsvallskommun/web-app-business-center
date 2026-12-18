@@ -1,17 +1,16 @@
 'use client';
 
 import { Asset, DocumentDetails, ServiceDetails } from '@data-contracts/backend/data-contracts';
-import { soonExpiring } from '@services/asset-service';
+import { getAssetActions, isEditableAsset } from '@services/asset-service';
 import sanitized from '@services/sanitizer-service';
-import { Button, Divider } from '@sk-web-gui/react';
-import { ArrowRight, Car, Cog, PlusCircle } from 'lucide-react';
-import { Dispatch, ReactNode, SetStateAction } from 'react';
+import { Divider } from '@sk-web-gui/react';
+import { Car, Cog, PlusCircle } from 'lucide-react';
+import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import AotContact from './aot/aot-contact.component';
+import AssetSections from './asset-sections.component';
 import { DecisionList } from './decision-card.component';
 import ParkingPermitRenewalAlert from './parkingpermits/parkingpermit-renewal-alert.component';
-
-export type EditingMode = null | 'PERMIT_RENEWAL' | 'LOST_PERMIT';
-type SetEditing = Dispatch<SetStateAction<EditingMode>>;
 
 const Chips = ({ items, emptyText }: Readonly<{ items?: string[]; emptyText: string }>) => {
   if (!items || items.length === 0) {
@@ -40,27 +39,6 @@ const Section = ({ icon, label, children }: Readonly<{ icon?: ReactNode; label: 
     {children}
   </div>
 );
-
-const ParkingPermitActions = ({ permit, setEditing }: Readonly<{ permit: Asset; setEditing: SetEditing }>) => {
-  const { t } = useTranslation('decisions');
-
-  return (
-    <>
-      {soonExpiring(permit) ? <ParkingPermitRenewalAlert setIsEditing={setEditing} /> : null}
-      <div className="mt-0 w-full desktop:w-auto">
-        <Button
-          className="w-full desktop:w-auto"
-          variant="secondary"
-          rightIcon={<ArrowRight />}
-          onClick={() => setEditing('LOST_PERMIT')}
-          data-cy="report-lost-permit-button"
-        >
-          {t('decisions:asset.reportLostPermit')}
-        </Button>
-      </div>
-    </>
-  );
-};
 
 const AssetServiceDetails = ({ service }: Readonly<{ service: ServiceDetails }>) => {
   const { t } = useTranslation('decisions');
@@ -107,12 +85,23 @@ const DocumentDecisions = ({ document }: Readonly<{ document: DocumentDetails }>
 };
 
 // What each asset kind adds between the document facts and the decisions.
-const KindDetails = ({ asset, setEditing }: Readonly<{ asset: Asset; setEditing: SetEditing }>) => {
+const KindDetails = ({ asset }: Readonly<{ asset: Asset }>) => {
   switch (asset.kind) {
     case 'PARKING_PERMIT':
-      return <ParkingPermitActions permit={asset} setEditing={setEditing} />;
+      return getAssetActions(asset).includes('PERMIT_RENEWAL') ? <ParkingPermitRenewalAlert /> : null;
     case 'PARATRANSIT':
       return asset.service ? <AssetServiceDetails service={asset.service} /> : null;
+    case 'AOT':
+      return (
+        <AssetSections
+          sections={asset.aot?.sections ?? []}
+          renderField={(field, label) =>
+            field.labelKey === 'contact' ? (
+              <AotContact label={label} values={field.values} editable={isEditableAsset(asset)} />
+            ) : undefined
+          }
+        />
+      );
     default:
       return null;
   }
@@ -121,15 +110,13 @@ const KindDetails = ({ asset, setEditing }: Readonly<{ asset: Asset; setEditing:
 export default function PartyassetsDetails({
   document,
   asset,
-  setEditing,
 }: Readonly<{
   document: DocumentDetails;
   asset?: Asset;
-  setEditing: SetEditing;
 }>) {
   return (
     <>
-      {asset ? <KindDetails asset={asset} setEditing={setEditing} /> : null}
+      {asset ? <KindDetails asset={asset} /> : null}
       {document.decisions.length > 0 ? <DocumentDecisions document={document} /> : null}
     </>
   );

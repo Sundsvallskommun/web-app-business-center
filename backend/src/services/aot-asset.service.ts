@@ -1,6 +1,7 @@
 import { Asset, AssetJsonParameter } from '@/data-contracts/partyassets/data-contracts';
 import { AotContact, AotDetails, AssetDetailField, AssetDetailLayout, AssetDetailSection } from '@/interfaces/asset.interface';
 import { Owned } from '@/interfaces/owned';
+import { readResponsibleStaff } from '@/services/aot-staff.service';
 import { AssetChange, changedFields } from '@/services/asset-event.service';
 import { User } from '@/interfaces/users.interface';
 import { getRjsfSchema, optionTitle, propertyTitle, propertyValues, RjsfSchema } from '@/services/jsonschema.service';
@@ -20,10 +21,10 @@ dayjs.extend(customParseFormat);
  * (`aot_alcohol_party_asset`) and one for tobacco (`aot_tobacco_party_asset`); they share most of
  * their structure, and a field one of them lacks is simply absent from the value.
  *
- * The details are shown in three sections: the place, what the permit allows, and the staff
- * responsible. Which field goes in which section is picked here, so the raw structure never
- * reaches the client; a field without a value is left out, and so is a section with neither
- * fields nor a heading.
+ * The details are shown in two sections: the place and what the permit allows. Which field goes
+ * in which section is picked here, so the raw structure never reaches the client; a field
+ * without a value is left out, and so is a section with neither fields nor a heading. The staff
+ * responsible are not a section: they are sent as they are, see `aot-staff.service`.
  */
 
 type Json = Record<string, unknown>;
@@ -176,13 +177,6 @@ const scopeSection = (asset: AotAsset): AssetDetailSection | undefined => {
   );
 };
 
-/** The people responsible for the serving, by name. */
-const responsibleStaffSection = (asset: AotAsset): AssetDetailSection | undefined => {
-  const names = field(entries(asset.value.responsibleServingStaff).map(person => joined([text(person.firstName), text(person.lastName)], ' ')));
-
-  return names.values.length > 0 ? section('responsibleStaff', [names], { heading: title(asset, 'responsibleServingStaff') }) : undefined;
-};
-
 /**
  * The sections shown for an AOT asset, in the order they are shown.
  *
@@ -193,16 +187,16 @@ const responsibleStaffSection = (asset: AotAsset): AssetDetailSection | undefine
 export const toAotSections = (value: Json, schema: RjsfSchema | null): AssetDetailSection[] => {
   const asset = { value, schema };
 
-  return [placeSection(asset), scopeSection(asset), responsibleStaffSection(asset)].filter((entry): entry is AssetDetailSection => !!entry);
+  return [placeSection(asset), scopeSection(asset)].filter((entry): entry is AssetDetailSection => !!entry);
 };
 
 /**
  * How an AOT asset is presented where documents are listed and at the top of its page.
  *
- * The title names the place, `Serveringstillstånd – Testrestaurangen`. The subtitle says
- * what the asset is and from when, `Serveringstillstånd · 1 juni 2024`: a permit from the day it
- * was decided, a notification from the day it was registered, which is the day the asset was
- * issued. Either is left as it is, or out, when the asset has nothing to add.
+ * The title is the name of the place, `Testrestaurangen`. The subtitle says what the asset is
+ * and from when, `Serveringstillstånd · 1 juni 2024`: a permit from the day it was decided, a
+ * notification from the day it was registered, which is the day the asset was issued. An asset
+ * without a place keeps what it is as its title, and the subtitle is then the date alone.
  *
  * @param asset an asset whose ownership has been established
  * @param title the asset's title, saying what it is
@@ -213,7 +207,9 @@ export const toAotPresentation = (asset: Owned<Asset>, title: string): { title: 
   const [decided] = propertyValues(null, value, 'decision', 'decisionDate');
   const date = dateText(asset.type?.endsWith('Notification') ? asset.issued : (decided ?? asset.issued), 'D MMMM YYYY');
 
-  return { title: joined([title, place], ' – ') ?? title, ...(date && { subtitle: joined([title, date], ' · ') }) };
+  const subtitle = place ? joined([title, date], ' · ') : date;
+
+  return { title: place ?? title, ...(subtitle && { subtitle }) };
 };
 
 /**
@@ -228,7 +224,14 @@ export const toAotDetails = async (asset: Owned<Asset>, user: User): Promise<Aot
   const schema = schemaId ? await getRjsfSchema(schemaId, user) : null;
   const [caseRegistrationNumber] = propertyValues(schema, value, 'caseRegistrationNumber');
 
-  return { ...(caseRegistrationNumber && { caseRegistrationNumber }), sections: toAotSections(value, schema), contact: toAotContact(value) };
+  const responsibleStaff = readResponsibleStaff(asset);
+
+  return {
+    ...(caseRegistrationNumber && { caseRegistrationNumber }),
+    sections: toAotSections(value, schema),
+    contact: toAotContact(value),
+    ...(responsibleStaff && { responsibleStaff }),
+  };
 };
 
 const toAotContact = (value: Json): AotContact => {

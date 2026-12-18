@@ -8,6 +8,7 @@ import { Car, Cog, PlusCircle } from 'lucide-react';
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import AotContact from './aot/aot-contact.component';
+import { AotStaffSection } from './aot/aot-staff-persons.component';
 import AssetSections from './asset-sections.component';
 import { DecisionList } from './decision-card.component';
 import ParkingPermitRenewalAlert from './parkingpermits/parkingpermit-renewal-alert.component';
@@ -93,14 +94,17 @@ const KindDetails = ({ asset }: Readonly<{ asset: Asset }>) => {
       return asset.service ? <AssetServiceDetails service={asset.service} /> : null;
     case 'AOT':
       return (
-        <AssetSections
-          sections={asset.aot?.sections ?? []}
-          renderField={(field, label) =>
-            field.labelKey === 'contact' ? (
-              <AotContact label={label} values={field.values} editable={isEditableAsset(asset)} />
-            ) : undefined
-          }
-        />
+        <div className="flex flex-col gap-32">
+          <AssetSections
+            sections={asset.aot?.sections ?? []}
+            renderField={(field, label) =>
+              field.labelKey === 'contact' ? (
+                <AotContact label={label} values={field.values} editable={isEditableAsset(asset)} />
+              ) : undefined
+            }
+          />
+          {asset.aot?.responsibleStaff ? <AotStaffSection staff={asset.aot.responsibleStaff} /> : null}
+        </div>
       );
     default:
       return null;

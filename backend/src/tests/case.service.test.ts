@@ -43,6 +43,7 @@ describe('case.service', () => {
       expect(caseIsAllowed({ namespace: CaseDataNamespace.SBK_PARKING_PERMIT } as CaseStatusResponse)).toBe(true);
       expect(caseIsAllowed({ namespace: SupportManagementNamespace.CONTACTSUNDSVALL } as CaseStatusResponse)).toBe(true);
       expect(caseIsAllowed({ namespace: SupportManagementNamespace.SERVICECENTERFINANCE } as CaseStatusResponse)).toBe(true);
+      expect(caseIsAllowed({ namespace: SupportManagementNamespace.AOT } as CaseStatusResponse)).toBe(true);
     });
 
     it('allows SALARYANDPENSION cases only for whitelisted case types', () => {

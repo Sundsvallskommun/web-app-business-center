@@ -59,6 +59,22 @@ export interface AotContact {
   emailAddress?: string;
 }
 
+export interface AotResponsiblePerson {
+  firstName?: string;
+  lastName?: string;
+  dateOfBirth?: string;
+  fromDate?: string;
+  addedAt?: string;
+}
+
+export const AOT_STAFF_ROLES = ['SERVING', 'SALES'] as const;
+export type AotStaffRole = (typeof AOT_STAFF_ROLES)[number];
+
+export interface AotResponsibleStaff {
+  role: AotStaffRole;
+  persons: AotResponsiblePerson[];
+}
+
 // What is read from the json parameter of an alcohol and tobacco (AOT) permit or notification.
 export interface AotDetails {
   /** The registration number of the errand the asset was issued from. */
@@ -67,6 +83,8 @@ export interface AotDetails {
   sections: AssetDetailSection[];
   /** The contact details as they are stored, for the form that changes them. */
   contact: AotContact;
+  /** The responsible persons, for the page that changes them. Only for an asset that has such persons. */
+  responsibleStaff?: AotResponsibleStaff;
 }
 
 export interface AssetDetails {

@@ -87,7 +87,7 @@ export default function Asset() {
 
   return (
     <>
-      <Card>
+      <Card className="px-20 py-24">
         <DocumentHeader document={document} subtitle={getDocumentSubtitle(document, t)}>
           {assetData?.service?.isWinterService ? (
             <Label rounded inverted color="info">

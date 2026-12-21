@@ -59,6 +59,14 @@
       "LOST_PERMIT": {
         "title": "Anmäla borttappat tillstånd",
         "description": "Anmäl att ditt parkeringstillstånd är borttappat eller stulet."
+      },
+      "SERVING_STAFF": {
+        "title": "Ändra serveringsansvariga",
+        "description": "Lägg till eller ta bort personer som är serveringsansvariga."
+      },
+      "SALES_STAFF": {
+        "title": "Ändra försäljningsansvariga",
+        "description": "Lägg till eller ta bort personer som är försäljningsansvariga."
       }
     },
     "validity": {
@@ -90,6 +98,50 @@
       "saving": "Sparar",
       "saved": "Kontaktuppgifterna har sparats.",
       "error": "Något gick fel när kontaktuppgifterna skulle sparas. Försök igen senare."
+    },
+    "responsibleStaff": {
+      "SERVING": {
+        "title": "Serveringsansvariga",
+        "description": "Här ser du vilka som är serveringsansvariga för tillståndet. Ändringar sparas direkt.",
+        "listHeading": "Anmälda serveringsansvariga",
+        "empty": "Inga serveringsansvariga tillagda ännu",
+        "lastOne": "Det måste finnas minst en serveringsansvarig. Lägg till en ny person innan du tar bort den sista.",
+        "addHeading": "Lägg till serveringsansvarig",
+        "minimumAge": "Personen måste ha fyllt 20 år för att kunna vara serveringsansvarig.",
+        "removeTitle": "Ta bort serveringsansvarig?",
+        "added": "{{name}} har lagts till som serveringsansvarig.",
+        "removed": "{{name}} har tagits bort som serveringsansvarig."
+      },
+      "SALES": {
+        "title": "Försäljningsansvariga",
+        "description": "Här ser du vilka som är försäljningsansvariga för tillståndet. Ändringar sparas direkt.",
+        "listHeading": "Anmälda försäljningsansvariga",
+        "empty": "Inga försäljningsansvariga tillagda ännu",
+        "lastOne": "Det måste finnas minst en försäljningsansvarig. Lägg till en ny person innan du tar bort den sista.",
+        "addHeading": "Lägg till försäljningsansvarig",
+        "minimumAge": "Personen måste ha fyllt 20 år för att kunna vara försäljningsansvarig.",
+        "removeTitle": "Ta bort försäljningsansvarig?",
+        "added": "{{name}} har lagts till som försäljningsansvarig.",
+        "removed": "{{name}} har tagits bort som försäljningsansvarig."
+      },
+      "firstName": "Förnamn",
+      "firstNameRequired": "Fyll i förnamn.",
+      "lastName": "Efternamn",
+      "lastNameRequired": "Fyll i efternamn.",
+      "nameTooLong": "Namnet får vara högst 100 tecken.",
+      "dateOfBirth": "Födelsedatum",
+      "dateOfBirthInvalid": "Fyll i ett giltigt födelsedatum.",
+      "duplicate": "Personen är redan tillagd.",
+      "addedOn": "Tillagd {{date}}",
+      "add": "Lägg till",
+      "adding": "Lägger till",
+      "remove": "Ta bort",
+      "removeNamed": "Ta bort {{name}}",
+      "removeDescription": "{{name}} tas bort direkt. Det går inte att ångra.",
+      "removeConfirm": "Ta bort",
+      "cancel": "Avbryt",
+      "back": "Gå tillbaka",
+      "error": "Något gick fel när ändringen skulle sparas. Försök igen senare."
     }
   },
   "parkingPermit": {

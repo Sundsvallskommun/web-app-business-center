@@ -60,7 +60,7 @@ export default function AssetSections({
       {sections.map((section) => (
         <section
           key={section.id}
-          className="flex flex-col gap-16 rounded-12 bg-vattjom-background-100 p-20 desktop:p-24"
+          className="flex flex-col gap-16 rounded-12 bg-vattjom-background-100 p-16 desktop:p-24"
           data-cy={`asset-section-${section.id}`}
         >
           {section.heading ? (

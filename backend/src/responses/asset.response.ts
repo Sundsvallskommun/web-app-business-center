@@ -2,6 +2,10 @@ import { Status } from '@/data-contracts/partyassets/data-contracts';
 import {
   AotContact as AotContactType,
   AotDetails as AotDetailsType,
+  AotResponsiblePerson as AotResponsiblePersonType,
+  AotResponsibleStaff as AotResponsibleStaffType,
+  AotStaffRole,
+  AOT_STAFF_ROLES,
   ASSET_DETAIL_LAYOUTS,
   ASSET_KINDS,
   AssetDetailField as AssetDetailFieldType,
@@ -81,6 +85,32 @@ class AotContact implements AotContactType {
   emailAddress?: string;
 }
 
+class AotResponsiblePerson implements AotResponsiblePersonType {
+  @IsString()
+  @IsOptional()
+  firstName?: string;
+  @IsString()
+  @IsOptional()
+  lastName?: string;
+  @IsString()
+  @IsOptional()
+  dateOfBirth?: string;
+  @IsString()
+  @IsOptional()
+  fromDate?: string;
+  @IsString()
+  @IsOptional()
+  addedAt?: string;
+}
+
+class AotResponsibleStaff implements AotResponsibleStaffType {
+  @IsIn(AOT_STAFF_ROLES)
+  role!: AotStaffRole;
+  @ValidateNested({ each: true })
+  @Type(() => AotResponsiblePerson)
+  persons!: AotResponsiblePerson[];
+}
+
 class AotDetails implements AotDetailsType {
   @IsString()
   @IsOptional()
@@ -91,6 +121,10 @@ class AotDetails implements AotDetailsType {
   @ValidateNested()
   @Type(() => AotContact)
   contact!: AotContact;
+  @ValidateNested()
+  @Type(() => AotResponsibleStaff)
+  @IsOptional()
+  responsibleStaff?: AotResponsibleStaff;
 }
 
 // DTO mirroring the part of the external partyassets `Asset` contract that the

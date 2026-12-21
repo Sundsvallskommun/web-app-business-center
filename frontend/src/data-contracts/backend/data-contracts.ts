@@ -181,10 +181,36 @@ export interface AotContact {
   emailAddress?: string;
 }
 
+export interface AotResponsiblePerson {
+  firstName?: string;
+  lastName?: string;
+  dateOfBirth?: string;
+  fromDate?: string;
+  addedAt?: string;
+}
+
+export interface AotResponsibleStaff {
+  role: 'SERVING' | 'SALES';
+  persons: AotResponsiblePerson[];
+}
+
 export interface AotDetails {
   caseRegistrationNumber?: string;
   sections: AssetDetailSection[];
   contact: AotContact;
+  responsibleStaff?: AotResponsibleStaff;
+}
+
+export interface AotResponsiblePersonDto {
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+}
+
+export interface AotStoredResponsiblePersonDto {
+  firstName?: string;
+  lastName?: string;
+  dateOfBirth?: string;
 }
 
 export interface AotContactDto {

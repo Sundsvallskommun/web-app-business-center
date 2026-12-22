@@ -1,5 +1,5 @@
 import { AssetWithService } from '@/interfaces/asset.interface';
-import { ByggrErrandDetails, DecisionItem, DocumentItem, DocumentSource, SourceStatus } from '@/interfaces/document.interface';
+import { ByggrErrandDetails, DecisionItem, DocumentAttachment, DocumentItem, DocumentSource, SourceStatus } from '@/interfaces/document.interface';
 import { RepresentingMode } from '@/interfaces/representing.interface';
 import { User } from '@/interfaces/users.interface';
 
@@ -45,6 +45,10 @@ export interface DocumentSourceAdapter {
   fetch(ctx: DocumentSourceContext): Promise<DocumentSourceResult>;
   fetchDetails?(nativeId: string, ctx: DocumentSourceContext): Promise<SourceDocument | undefined>;
   fetchDecisionAttachment?(decisionNativeId: string, attachmentId: string, ctx: DocumentSourceContext): Promise<string | null>;
+  /** The files of a document that the party may see. Only read for the page of the document, never for the listing. */
+  fetchAttachments?(document: SourceDocument, ctx: DocumentSourceContext): Promise<DocumentAttachment[]>;
+  /** The content of one of those files, base64 encoded, or null when the document has no such file to show. */
+  fetchAttachment?(nativeId: string, attachmentId: string, ctx: DocumentSourceContext): Promise<string | null>;
 }
 
 export const toClientDocument = (document: SourceDocument): DocumentItem => {

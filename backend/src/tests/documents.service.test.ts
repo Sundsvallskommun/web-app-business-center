@@ -2,6 +2,7 @@ import { DocumentSourceAdapter, DocumentSourceContext, SourceDecision, SourceDoc
 import {
   collectDocuments,
   getDecisionAttachment,
+  getDocumentAttachment,
   getDocumentDetails,
   getDocumentsOverview,
   groupDecisionsByDocument,
@@ -345,6 +346,31 @@ describe('documents.service', () => {
       const overview = await getDocumentsOverview(ctx, [documentsOnly([document({ byggr })])]);
 
       expect(overview.documents[0]).not.toHaveProperty('byggr');
+    });
+  });
+
+  describe('the attachments of a document', () => {
+    const ATTACHMENT = { id: 'attachment-1', name: 'tillstandsbevis.pdf', category: 'Tillståndsbevis' };
+    const withFiles = (overrides: Partial<DocumentSourceAdapter>): DocumentSourceAdapter => ({ ...documentsOnly([document()]), ...overrides });
+
+    it('come with the details of the document', async () => {
+      const details = await getDocumentDetails('pa-asset-1', ctx, [withFiles({ fetchAttachments: () => Promise.resolve([ATTACHMENT]) })]);
+
+      expect(details?.attachments).toEqual([ATTACHMENT]);
+    });
+
+    it('are left out when they cannot be read, and the document is still returned', async () => {
+      const details = await getDocumentDetails('pa-asset-1', ctx, [withFiles({ fetchAttachments: () => Promise.reject(new Error('down')) })]);
+
+      expect(details?.id).toBe('pa-asset-1');
+      expect(details).not.toHaveProperty('attachments');
+    });
+
+    it('are downloaded from the source of the document, by the id within that source', async () => {
+      const fetchAttachment = vi.fn().mockResolvedValue('base64');
+
+      await expect(getDocumentAttachment('pa-asset-1', 'attachment-1', ctx, [withFiles({ fetchAttachment })])).resolves.toBe('base64');
+      expect(fetchAttachment).toHaveBeenCalledWith('asset-1', 'attachment-1', ctx);
     });
   });
 

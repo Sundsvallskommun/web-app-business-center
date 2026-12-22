@@ -32,6 +32,17 @@ export const getDecisionAttachment: (decisionId: string, attachmentId: number) =
     .then((res) => res.data.data)
     .catch(() => null);
 
+export const getDocumentAttachment: (documentId: string, attachmentId: string) => Promise<string | null> = (
+  documentId,
+  attachmentId
+) =>
+  apiService
+    .get<ApiResponse<string>>(
+      `/documents/${encodeURIComponent(documentId)}/attachments/${encodeURIComponent(attachmentId)}`
+    )
+    .then((res) => res.data.data)
+    .catch(() => null);
+
 export const getDocumentSubtitle = (
   document: Pick<DocumentItem, 'source' | 'subtitle' | 'issued' | 'validTo'>,
   t: Translate

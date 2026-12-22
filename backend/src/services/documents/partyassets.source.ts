@@ -69,7 +69,7 @@ const fetch = async (ctx: DocumentSourceContext): Promise<DocumentSourceResult> 
 };
 
 // A file without a name is named by what it is.
-export const toDocumentAttachment = (attachment: AssetAttachment): DocumentAttachment => ({
+const toDocumentAttachment = (attachment: AssetAttachment): DocumentAttachment => ({
   id: attachment.id as string,
   name: attachment.fileName || attachment.category || '',
   ...(attachment.category && { category: attachment.category }),

@@ -1,16 +1,33 @@
-import { Asset as AssetType, Status } from '@/data-contracts/partyassets/data-contracts';
+import { Status } from '@/data-contracts/partyassets/data-contracts';
+import { ASSET_KINDS, AssetKind, AssetWithService, ServiceDetails as ServiceDetailsType } from '@/interfaces/asset.interface';
 import { ApiResponse } from '@/interfaces/service';
 import { ParkingPermitRenewalPrefill as ParkingPermitRenewalPrefillType } from '@/services/asset.service';
 import { Type } from 'class-transformer';
-import { IsEnum, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { IsBoolean, IsEnum, IsIn, IsOptional, IsString, ValidateNested } from 'class-validator';
+
+class ServiceDetails implements ServiceDetailsType {
+  @IsString({ each: true })
+  restyp!: string[];
+  @IsString({ each: true })
+  transportMode!: string[];
+  @IsString({ each: true })
+  aids!: string[];
+  @IsString({ each: true })
+  addon!: string[];
+  @IsString()
+  comment!: string;
+  @IsBoolean()
+  isWinterService!: boolean;
+}
 
 // DTO mirroring the part of the external partyassets `Asset` contract that the
-// frontend actually consumes. Declared here (instead of importing the raw
+// frontend actually consumes, plus the kind this backend resolves for the asset
+// and the details read for that kind. Declared here (instead of importing the raw
 // generated contract into the frontend) so the type is exposed through this
 // backend's OpenAPI and regenerated into the frontend via `generate:contracts`.
 // Fields not used by the frontend (jsonParameters, additionalParameters) are
 // intentionally omitted to avoid pulling in nested contract types.
-export class Asset implements AssetType {
+export class Asset implements AssetWithService {
   @IsString()
   @IsOptional()
   id?: string;
@@ -44,12 +61,18 @@ export class Asset implements AssetType {
   @IsString()
   @IsOptional()
   replacesId?: string;
+  @IsIn(ASSET_KINDS)
+  kind!: AssetKind;
+  @ValidateNested()
+  @Type(() => ServiceDetails)
+  @IsOptional()
+  service?: ServiceDetails;
 }
 
-export class AssetsApiResponse implements ApiResponse<AssetType[]> {
+export class AssetsApiResponse implements ApiResponse<AssetWithService[]> {
   @ValidateNested({ each: true })
   @Type(() => Asset)
-  data!: AssetType[];
+  data!: Asset[];
   @IsString()
   message!: string;
 }

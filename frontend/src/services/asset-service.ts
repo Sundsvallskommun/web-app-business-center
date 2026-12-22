@@ -8,8 +8,6 @@ const PARKING_PERMIT_EXPIRY_WARNING_MONTHS = Number.isFinite(parsedExpiryWarning
   ? parsedExpiryWarningMonths
   : DEFAULT_PARKING_PERMIT_EXPIRY_WARNING_MONTHS;
 
-const PARKING_PERMIT_TYPES: readonly string[] = ['PERMIT', 'PARKINGPERMIT'];
-
 // Display props per status. The backend is the single authority for which
 // assets/statuses are returned (DRAFT/REPLACED are filtered out server-side),
 // so only the statuses that can reach the client are listed here.
@@ -24,8 +22,9 @@ export const getAssetStatusProps = (status: Asset['status']): { color: string; t
   return (status && ASSET_STATUS_PROPS[status]) || { color: 'neutral', tKey: 'decisions:asset.status.unknown' };
 };
 
+// The backend resolves what an asset is from its type; the client only reads the kind.
 export const isParkingPermit = (asset: Asset): boolean => {
-  return !!asset?.type && PARKING_PERMIT_TYPES.includes(asset.type);
+  return asset?.kind === 'PARKING_PERMIT';
 };
 
 export const soonExpiring = (asset: Asset): boolean => {

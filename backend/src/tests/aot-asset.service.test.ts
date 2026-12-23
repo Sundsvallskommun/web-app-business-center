@@ -245,19 +245,29 @@ describe('aot-asset.service', () => {
     const asset = (type: string, value: unknown, issued?: string): Owned<Asset> =>
       asOwned({ type, issued, jsonParameters: [{ value }] } as unknown as Asset);
 
-    it('has the place as the title and dates a permit by its decision', () => {
+    it('has what the asset is as the title, and says where and dates a permit by its decision', () => {
       const value = { premises: { name: 'Testrestaurangen' }, decision: { decisionDate: '2024-06-01' } };
 
       expect(toAotPresentation(asset('AlcoholServingPermit', value, '2024-06-10'), 'Serveringstillstånd')).toEqual({
-        title: 'Testrestaurangen',
-        subtitle: 'Serveringstillstånd · 1 juni 2024',
+        title: 'Serveringstillstånd',
+        subtitle: 'Testrestaurangen · 1 juni 2024',
       });
+    });
+
+    it('says which kind of serving permit it is, and keeps the title of the asset for a kind it does not know', () => {
+      const catering = { premises: { name: 'Testrestaurangen' }, servingPermitType: 'PERMANENT_CATERING' };
+      const unknown = { premises: { name: 'Testrestaurangen' }, servingPermitType: 'SOMETHING_NEW' };
+
+      expect(toAotPresentation(asset('AlcoholServingPermit', catering), 'Beslut om serveringstillstånd').title).toBe(
+        'Cateringtillstånd för slutna sällskap',
+      );
+      expect(toAotPresentation(asset('AlcoholServingPermit', unknown), 'Beslut om serveringstillstånd').title).toBe('Beslut om serveringstillstånd');
     });
 
     it('names the point of sale of a tobacco permit', () => {
       expect(toAotPresentation(asset('TobaccoSalesPermit', { pointOfSale: { name: 'Kiosken' } }), 'Tobakstillstånd')).toEqual({
-        title: 'Kiosken',
-        subtitle: 'Tobakstillstånd',
+        title: 'Tobakstillstånd',
+        subtitle: 'Kiosken',
       });
     });
 
@@ -265,7 +275,7 @@ describe('aot-asset.service', () => {
       const value = { premises: { name: 'Kiosken' }, decision: { decisionDate: '2024-06-01' } };
 
       expect(toAotPresentation(asset('LowAlcoholBeerSalesNotification', value, '2024-05-20'), 'Anmälan om försäljning av folköl').subtitle).toBe(
-        'Anmälan om försäljning av folköl · 20 maj 2024',
+        'Kiosken · 20 maj 2024',
       );
     });
 
@@ -273,11 +283,11 @@ describe('aot-asset.service', () => {
       const value = { premises: { name: 'Testrestaurangen' } };
 
       expect(toAotPresentation(asset('AlcoholServingPermit', value, '2024-06-10'), 'Serveringstillstånd').subtitle).toBe(
-        'Serveringstillstånd · 10 juni 2024',
+        'Testrestaurangen · 10 juni 2024',
       );
     });
 
-    it('keeps what the asset is as the title when it has no place', () => {
+    it('has the date alone as the subtitle when the asset has no place', () => {
       expect(toAotPresentation(asset('AlcoholServingPermit', {}, '2024-06-10'), 'Serveringstillstånd')).toEqual({
         title: 'Serveringstillstånd',
         subtitle: '10 juni 2024',

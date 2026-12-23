@@ -191,12 +191,29 @@ export const toAotSections = (value: Json, schema: RjsfSchema | null): AssetDeta
 };
 
 /**
+ * What each kind of serving permit is called. Every kind is the same type of asset, with a title
+ * that does not tell them apart, so the kind is read from `servingPermitType`.
+ */
+const SERVING_PERMIT_NAMES: Record<string, string> = {
+  PERMANENT_SERVING: 'Stadigvarande serveringstillstånd',
+  TEMPORARY_SERVING_PUBLIC: 'Tillfälligt serveringstillstånd till allmänheten',
+  TEMPORARY_SERVING_PRIVATE: 'Tillfälligt serveringstillstånd till slutet sällskap',
+  PERMANENT_CATERING: 'Cateringtillstånd för slutna sällskap',
+  FARM_SALES: 'Tillstånd för gårdsförsäljning',
+  TASTING: 'Tillstånd för provsmakning',
+};
+
+const servingPermitName = (value: Json | undefined): string | undefined =>
+  typeof value?.servingPermitType === 'string' ? SERVING_PERMIT_NAMES[value.servingPermitType] : undefined;
+
+/**
  * How an AOT asset is presented where documents are listed and at the top of its page.
  *
- * The title is the name of the place, `Testrestaurangen`. The subtitle says what the asset is
- * and from when, `Serveringstillstånd · 1 juni 2024`: a permit from the day it was decided, a
- * notification from the day it was registered, which is the day the asset was issued. An asset
- * without a place keeps what it is as its title, and the subtitle is then the date alone.
+ * The title says what the asset is, `Cateringtillstånd för slutna sällskap`: the kind of serving
+ * permit when the asset names one that is known, and otherwise the asset's own title. The
+ * subtitle says where and from when, `Testrestaurangen · 1 juni 2024`: a permit from the day it
+ * was decided, a notification from the day it was registered, which is the day the asset was
+ * issued. An asset without a place, as a catering permit may be, has the date alone.
  *
  * @param asset an asset whose ownership has been established
  * @param title the asset's title, saying what it is
@@ -207,9 +224,9 @@ export const toAotPresentation = (asset: Owned<Asset>, title: string): { title: 
   const [decided] = propertyValues(null, value, 'decision', 'decisionDate');
   const date = dateText(asset.type?.endsWith('Notification') ? asset.issued : (decided ?? asset.issued), 'D MMMM YYYY');
 
-  const subtitle = place ? joined([title, date], ' · ') : date;
+  const subtitle = joined([place, date], ' · ');
 
-  return { title: place ?? title, ...(subtitle && { subtitle }) };
+  return { title: servingPermitName(value) ?? title, ...(subtitle && { subtitle }) };
 };
 
 /**

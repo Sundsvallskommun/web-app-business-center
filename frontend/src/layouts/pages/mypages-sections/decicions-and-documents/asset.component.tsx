@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { AssetsContext } from './asset-layout.component';
 import ByggrDetails from './byggr-details.component';
 import DocumentActions from './document-actions.component';
+import DocumentAttachments from './document-attachments.component';
 import PartyassetsDetails from './partyassets-details.component';
 
 const DocumentHeader = ({
@@ -51,10 +52,11 @@ const DocumentHeader = ({
   );
 };
 
-const DocumentFacts = ({ facts }: Readonly<{ facts: DocumentFact[] }>) => {
+// `children` are shown as further facts, after the ones given.
+const DocumentFacts = ({ facts, children }: Readonly<{ facts: DocumentFact[]; children?: ReactNode }>) => {
   const { representingMode } = useAppContext();
 
-  if (facts.length === 0) return null;
+  if (facts.length === 0 && !children) return null;
 
   return (
     <div className="flex flex-col desktop:flex-row gap-24 desktop:gap-80 flex-wrap">
@@ -75,6 +77,7 @@ const DocumentFacts = ({ facts }: Readonly<{ facts: DocumentFact[] }>) => {
           </div>
         </div>
       ))}
+      {children}
     </div>
   );
 };
@@ -96,7 +99,11 @@ export default function Asset() {
           ) : null}
         </DocumentHeader>
         <Divider className="my-0" />
-        <DocumentFacts facts={getDocumentFacts(document, assetData, t)} />
+        <DocumentFacts facts={getDocumentFacts(document, assetData, t)}>
+          {document.attachments?.length ? (
+            <DocumentAttachments documentId={document.id} attachments={document.attachments} />
+          ) : null}
+        </DocumentFacts>
         {document.source === 'BYGGR' ? (
           <ByggrDetails document={document} />
         ) : (

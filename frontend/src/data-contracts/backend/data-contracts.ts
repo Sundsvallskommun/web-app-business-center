@@ -476,6 +476,13 @@ export interface DecisionItem {
   attachments: DecisionAttachment[];
 }
 
+export interface DocumentAttachment {
+  id: string;
+  name: string;
+  category?: string;
+  mimeType?: string;
+}
+
 export interface ByggrErrandDetails {
   caseNumber: string;
   description?: string;
@@ -510,6 +517,7 @@ export interface DocumentsOverviewApiResponse {
 }
 
 export interface DocumentDetails {
+  attachments?: DocumentAttachment[];
   asset?: Asset;
   byggr?: ByggrErrandDetails;
   id: string;

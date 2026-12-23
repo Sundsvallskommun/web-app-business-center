@@ -5,7 +5,7 @@ import { ApiResponse } from '@/interfaces/service';
 import authMiddleware from '@/middlewares/auth.middleware';
 import { DocumentDetailsApiResponse, DocumentsOverviewApiResponse } from '@/responses/document.response';
 import { DocumentSourceContext } from '@/services/documents/document-source';
-import { getDecisionAttachment, getDocumentDetails, getDocumentsOverview } from '@/services/documents/documents.service';
+import { getDecisionAttachment, getDocumentAttachment, getDocumentDetails, getDocumentsOverview } from '@/services/documents/documents.service';
 import { getRepresentedIdentifier } from '@/utils/getRepresentedIdentifier';
 import { getRepresentedPartyId } from '@/utils/getRepresentedPartyId';
 import { Controller, Get, Param, Req, UseBefore } from 'routing-controllers';
@@ -57,6 +57,22 @@ export class DocumentsController {
 
     // Deliberately a 404 rather than an empty success, so the client can show an error instead
     // of downloading an empty file.
+    if (!base64) {
+      throw new HttpException(404, 'Attachment not found');
+    }
+
+    return { data: base64, message: 'success' };
+  }
+
+  @Get('/documents/:id/attachments/:attachmentId')
+  @OpenAPI({ summary: 'Return the content of a file that belongs to a document, base64 encoded' })
+  async getDocumentAttachment(
+    @Req() req: RequestWithUser,
+    @Param('id') id: string,
+    @Param('attachmentId') attachmentId: string,
+  ): Promise<ApiResponse<string>> {
+    const base64 = await getDocumentAttachment(id, attachmentId, this.getContext(req));
+
     if (!base64) {
       throw new HttpException(404, 'Attachment not found');
     }

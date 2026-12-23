@@ -1,10 +1,11 @@
-import { Asset } from '@/data-contracts/partyassets/data-contracts';
+import { Asset, AssetAttachment } from '@/data-contracts/partyassets/data-contracts';
 import { AssetDetails, ServiceDetails } from '@/interfaces/asset.interface';
-import { DocumentStatus, DOCUMENT_STATUSES, toCompositeId } from '@/interfaces/document.interface';
+import { DocumentAttachment, DocumentStatus, DOCUMENT_STATUSES, toCompositeId } from '@/interfaces/document.interface';
 import { Owned } from '@/interfaces/owned';
 import { toAotPresentation } from '@/services/aot-asset.service';
+import { fetchShownAttachments, getShownAttachmentAsBase64 } from '@/services/asset-attachment.service';
 import { findSourceErrandsForAsset } from '@/services/asset-relations.service';
-import { fetchOwnedAssets, resolveAssetKind, toAssetDetails, toClientAsset } from '@/services/asset.service';
+import { fetchOwnedAssets, findOwnedAsset, resolveAssetKind, toAssetDetails, toClientAsset } from '@/services/asset.service';
 import { User } from '@/interfaces/users.interface';
 import { DocumentSourceAdapter, DocumentSourceContext, DocumentSourceResult, SourceDocument } from './document-source';
 
@@ -67,7 +68,34 @@ const fetch = async (ctx: DocumentSourceContext): Promise<DocumentSourceResult> 
   return { documents, decisions: [] };
 };
 
+// A file without a name is named by what it is.
+const toDocumentAttachment = (attachment: AssetAttachment): DocumentAttachment => ({
+  id: attachment.id as string,
+  name: attachment.fileName || attachment.category || '',
+  ...(attachment.category && { category: attachment.category }),
+  ...(attachment.mimeType && { mimeType: attachment.mimeType }),
+});
+
+/** The document comes from `fetch`, so the asset on it is one the party owns. */
+const fetchAttachments = async (document: SourceDocument, ctx: DocumentSourceContext): Promise<DocumentAttachment[]> => {
+  const { asset } = document;
+  if (!asset?.id || !asset.kind) return [];
+
+  const attachments = await fetchShownAttachments(asset.id, asset.kind, ctx.user, ctx.signal);
+  return attachments.map(toDocumentAttachment);
+};
+
+const fetchAttachment = async (nativeId: string, attachmentId: string, ctx: DocumentSourceContext): Promise<string | null> => {
+  // Ownership is settled first, so a guessed asset id never reaches the attachments.
+  const asset = await findOwnedAsset(ctx.partyId, nativeId, ctx.user, ctx.signal);
+  if (!asset?.id) return null;
+
+  return getShownAttachmentAsBase64(asset.id, resolveAssetKind(asset), attachmentId, ctx.user, ctx.signal);
+};
+
 export const partyassetsSource: DocumentSourceAdapter = {
   source: SOURCE,
   fetch,
+  fetchAttachments,
+  fetchAttachment,
 };

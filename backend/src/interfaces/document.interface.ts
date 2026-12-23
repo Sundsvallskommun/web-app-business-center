@@ -3,7 +3,7 @@ import { AssetWithService } from '@/interfaces/asset.interface';
 /** Upstream systems a document or decision can come from. Extend when a new source is wired in. */
 export const DOCUMENT_SOURCES = ['PARTYASSETS', 'CASEDATA', 'BYGGR'] as const;
 export type DocumentSource = (typeof DOCUMENT_SOURCES)[number];
-export const DOCUMENT_STATUSES = ['ACTIVE', 'EXPIRED', 'BLOCKED', 'TEMPORARY'] as const;
+export const DOCUMENT_STATUSES = ['ACTIVE', 'EXPIRED', 'BLOCKED', 'TEMPORARY', 'REVOKED'] as const;
 export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
 
 export interface DecisionAttachment {
@@ -32,6 +32,16 @@ export interface DecisionItem {
   attachments: DecisionAttachment[];
 }
 
+/** A file that belongs to a document as it is now, such as the certificate of a permit. */
+export interface DocumentAttachment {
+  /** The id of the file in its source. Only meaningful together with the id of the document. */
+  id: string;
+  name: string;
+  /** What the file is, as the source names it, e.g. `Tillståndsbevis`. */
+  category?: string;
+  mimeType?: string;
+}
+
 export interface ByggrErrandDetails {
   caseNumber: string;
   description?: string;
@@ -43,6 +53,7 @@ export interface DocumentItem {
   id: string;
   source: DocumentSource;
   title: string;
+  subtitle?: string;
   status?: DocumentStatus;
   issued?: string;
   validTo?: string;
@@ -62,6 +73,8 @@ export interface DocumentsOverview {
 }
 
 export interface DocumentDetails extends DocumentItem {
+  /** Left out when the document has no files to show. */
+  attachments?: DocumentAttachment[];
   asset?: AssetWithService;
   byggr?: ByggrErrandDetails;
 }

@@ -32,10 +32,22 @@ export const getDecisionAttachment: (decisionId: string, attachmentId: number) =
     .then((res) => res.data.data)
     .catch(() => null);
 
+export const getDocumentAttachment: (documentId: string, attachmentId: string) => Promise<string | null> = (
+  documentId,
+  attachmentId
+) =>
+  apiService
+    .get<ApiResponse<string>>(
+      `/documents/${encodeURIComponent(documentId)}/attachments/${encodeURIComponent(attachmentId)}`
+    )
+    .then((res) => res.data.data)
+    .catch(() => null);
+
 export const getDocumentSubtitle = (
-  document: Pick<DocumentItem, 'source' | 'issued' | 'validTo'>,
+  document: Pick<DocumentItem, 'source' | 'subtitle' | 'issued' | 'validTo'>,
   t: Translate
 ): string => {
+  if (document.subtitle) return document.subtitle;
   if (document.source === 'BYGGR' && !document.issued) return '';
   return formatAssetValidity(document, t);
 };
@@ -43,15 +55,17 @@ export const getDocumentSubtitle = (
 export interface DocumentFact {
   label: string;
   value: string;
+  caseReference?: string;
 }
 
 export const getDocumentFacts = (
   document: DocumentDetails,
-  asset: Pick<Asset, 'assetId'> | undefined,
+  asset: Pick<Asset, 'assetId' | 'kind' | 'aot'> | undefined,
   t: Translate
 ): DocumentFact[] => {
   const issued = formatAssetDate(document.issued);
-  const facts: { label: string; value?: string }[] =
+  const aotCase = asset?.aot?.caseRegistrationNumber;
+  const facts: (Omit<DocumentFact, 'value'> & { value?: string })[] =
     document.source === 'BYGGR'
       ? [
           { label: t('decisions:byggr.caseNumber'), value: document.byggr?.caseNumber },
@@ -59,7 +73,9 @@ export const getDocumentFacts = (
           { label: t('decisions:byggr.decided'), value: issued },
         ]
       : [
-          { label: t('decisions:asset.cardNumber'), value: asset?.assetId },
+          asset?.kind === 'AOT'
+            ? { label: t('decisions:asset.errand'), value: aotCase, caseReference: aotCase }
+            : { label: t('decisions:asset.cardNumber'), value: asset?.assetId },
           {
             label: t('decisions:asset.validityPeriod'),
             value: document.issued || document.validTo ? formatAssetValidity(document, t) : undefined,

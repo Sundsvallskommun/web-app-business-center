@@ -1,10 +1,10 @@
 'use client';
 
-import { Button, Icon } from '@sk-web-gui/react';
+import { Icon } from '@sk-web-gui/react';
 import { FileQuestion } from 'lucide-react';
-import { CardElevated } from '../components/cards/card-elevated.component';
-import { CenterDiv } from '../layouts/center-div.component';
-import { EntryLayout } from '../layouts/entry-layout.component';
+import { CardElevated } from '@components/cards/card-elevated.component';
+import { CenterDiv } from '@layouts/center-div.component';
+import { EntryLayout } from '@layouts/entry-layout.component';
 import Main from '../layouts/main.component';
 import Link from 'next/link';
 
@@ -20,10 +20,8 @@ export default function NotFound() {
                 <Icon icon={<FileQuestion />} size={96} />
               </div>
               <p className="text-center text-large m-0">Sidan du söker finns inte eller har flyttats.</p>
-              <Link href="/" passHref>
-                <Button as="a" variant="primary" color="vattjom" size="lg">
-                  Till startsidan
-                </Button>
+              <Link href="/" className="sk-btn sk-btn-lg sk-btn-primary" data-color="vattjom">
+                Till startsidan
               </Link>
             </CenterDiv>
           </Main>

@@ -157,14 +157,47 @@ export const getDocumentDetails = async (
   const adapter = adapters.find(candidate => candidate.source === parsed.source);
   if (!adapter) return undefined;
 
-  if (adapter.fetchDetails) {
-    const document = await adapter.fetchDetails(parsed.nativeId, ctx);
-    return document ? toDocumentDetails(document) : undefined;
-  }
+  const document = adapter.fetchDetails
+    ? await adapter.fetchDetails(parsed.nativeId, ctx)
+    : (await collectDocuments(ctx, adapters)).documents.find(candidate => candidate.id === id);
 
-  const collected = await collectDocuments(ctx, adapters);
-  const document = collected.documents.find(candidate => candidate.id === id);
-  return document ? toDocumentDetails(document) : undefined;
+  return document ? withAttachments(toDocumentDetails(document), document, adapter, ctx) : undefined;
+};
+
+/**
+ * Add the files of the document, for a source that has any. A source that fails to list them
+ * leaves the document without files: the rest of the page is still worth showing.
+ */
+const withAttachments = async (
+  details: DocumentDetails,
+  document: SourceDocument,
+  adapter: DocumentSourceAdapter,
+  ctx: DocumentSourceContext,
+): Promise<DocumentDetails> => {
+  if (!adapter.fetchAttachments) return details;
+
+  try {
+    const attachments = await adapter.fetchAttachments(document, ctx);
+    return attachments.length ? { ...details, attachments } : details;
+  } catch (error) {
+    logger.error(`The attachments of document ${document.id} could not be fetched: `, error);
+    return details;
+  }
+};
+
+export const getDocumentAttachment = async (
+  documentId: string,
+  attachmentId: string,
+  ctx: DocumentSourceContext,
+  adapters: DocumentSourceAdapter[] = getDocumentSources(),
+): Promise<string | null> => {
+  const parsed = parseCompositeId(documentId);
+  if (!parsed) return null;
+
+  const adapter = adapters.find(candidate => candidate.source === parsed.source);
+  if (!adapter?.fetchAttachment) return null;
+
+  return adapter.fetchAttachment(parsed.nativeId, attachmentId, ctx);
 };
 
 export const getDecisionAttachment = async (

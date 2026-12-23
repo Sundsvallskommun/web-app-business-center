@@ -14,6 +14,12 @@ const DocumentCard: React.FC<{ item: DocumentItem }> = ({ item }) => {
   const { t } = useTranslation('decisions');
   const statusProps = getAssetStatusProps(item.status);
   const subtitle = getDocumentSubtitle(item, t);
+  const status = (className: string) =>
+    item.status ? (
+      <Label rounded inverted color={statusProps.color} className={className}>
+        {t(statusProps.tKey)}
+      </Label>
+    ) : null;
 
   return (
     <NextLink
@@ -22,23 +28,26 @@ const DocumentCard: React.FC<{ item: DocumentItem }> = ({ item }) => {
       className="list-item-card-link"
     >
       <div className="list-item-card">
-        <div className="list-item-card-content">
-          <div className="flex items-center gap-16">
+        <div className="list-item-card-content min-w-0">
+          <div className="flex items-start gap-16">
             <div className="list-item-card-content-icon">
               <Icon icon={<FileCheck2 />} />
             </div>
-            <div>
-              <div className="list-item-card-content-title">{item.title}</div>
-              {subtitle ? <div className="list-item-card-content-subtitle">{subtitle}</div> : null}
+            <div className="min-w-0">
+              <div className="list-item-card-content-title [word-break:normal] break-words hyphens-auto">
+                {item.title}
+              </div>
+              {subtitle ? (
+                <div className="list-item-card-content-subtitle [word-break:normal] break-words hyphens-auto">
+                  {subtitle}
+                </div>
+              ) : null}
+              {status('mt-8 medium-device:hidden')}
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-16">
-          {item.status ? (
-            <Label rounded inverted color={statusProps.color}>
-              {t(statusProps.tKey)}
-            </Label>
-          ) : null}
+        <div className="flex items-center gap-16 shrink-0">
+          {status('hidden medium-device:inline-flex')}
           <div className="list-item-card-button">
             <Button
               as="span"

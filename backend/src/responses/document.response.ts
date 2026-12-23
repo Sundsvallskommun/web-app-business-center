@@ -2,6 +2,7 @@ import {
   ByggrErrandDetails as ByggrErrandDetailsType,
   DecisionAttachment as DecisionAttachmentType,
   DecisionItem as DecisionItemType,
+  DocumentAttachment as DocumentAttachmentType,
   DocumentDetails as DocumentDetailsType,
   DocumentItem as DocumentItemType,
   DocumentsOverview as DocumentsOverviewType,
@@ -65,6 +66,19 @@ class DecisionItem implements DecisionItemType {
   attachments!: DecisionAttachment[];
 }
 
+class DocumentAttachment implements DocumentAttachmentType {
+  @IsString()
+  id!: string;
+  @IsString()
+  name!: string;
+  @IsString()
+  @IsOptional()
+  category?: string;
+  @IsString()
+  @IsOptional()
+  mimeType?: string;
+}
+
 class ByggrErrandDetails implements ByggrErrandDetailsType {
   @IsString()
   caseNumber!: string;
@@ -83,6 +97,9 @@ class DocumentItem implements DocumentItemType {
   source!: DocumentSource;
   @IsString()
   title!: string;
+  @IsString()
+  @IsOptional()
+  subtitle?: string;
   @IsIn(DOCUMENT_STATUSES)
   @IsOptional()
   status?: DocumentStatus;
@@ -125,6 +142,10 @@ export class DocumentsOverviewApiResponse implements ApiResponse<DocumentsOvervi
 }
 
 class DocumentDetails extends DocumentItem implements DocumentDetailsType {
+  @ValidateNested({ each: true })
+  @Type(() => DocumentAttachment)
+  @IsOptional()
+  attachments?: DocumentAttachment[];
   @ValidateNested()
   @Type(() => Asset)
   @IsOptional()

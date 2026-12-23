@@ -156,6 +156,68 @@ export interface ServiceDetails {
   isWinterService: boolean;
 }
 
+export interface AssetDetailGroup {
+  label?: string;
+  values: string[];
+}
+
+export interface AssetDetailField {
+  label?: string;
+  labelKey?: string;
+  values: string[];
+  groups?: AssetDetailGroup[];
+  wide?: boolean;
+}
+
+export interface AssetDetailSection {
+  id: string;
+  heading?: string;
+  layout?: 'STACK' | 'COLUMNS';
+  fields: AssetDetailField[];
+}
+
+export interface AotContact {
+  phoneNumber?: string;
+  emailAddress?: string;
+}
+
+export interface AotResponsiblePerson {
+  firstName?: string;
+  lastName?: string;
+  dateOfBirth?: string;
+  fromDate?: string;
+  addedAt?: string;
+}
+
+export interface AotResponsibleStaff {
+  role: 'SERVING' | 'SALES';
+  persons: AotResponsiblePerson[];
+}
+
+export interface AotDetails {
+  caseRegistrationNumber?: string;
+  sections: AssetDetailSection[];
+  contact: AotContact;
+  responsibleStaff?: AotResponsibleStaff;
+}
+
+export interface AotResponsiblePersonDto {
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+}
+
+export interface AotStoredResponsiblePersonDto {
+  firstName?: string;
+  lastName?: string;
+  dateOfBirth?: string;
+}
+
+export interface AotContactDto {
+  phoneNumber?: string;
+  emailAddress?: string;
+}
+
 export interface Asset {
   id?: string;
   assetId?: string;
@@ -164,12 +226,13 @@ export interface Asset {
   type?: string;
   issued?: string;
   validTo?: string;
-  status?: 'ACTIVE' | 'DRAFT' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY' | 'REPLACED';
+  status?: 'ACTIVE' | 'DRAFT' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY' | 'REPLACED' | 'REVOKED';
   statusReason?: string;
   description?: string;
   replacesId?: string;
-  kind: 'PARKING_PERMIT' | 'PARATRANSIT' | 'OTHER';
+  kind: 'PARKING_PERMIT' | 'PARATRANSIT' | 'AOT' | 'OTHER';
   service?: ServiceDetails;
+  aot?: AotDetails;
 }
 
 export interface AssetsApiResponse {
@@ -413,6 +476,13 @@ export interface DecisionItem {
   attachments: DecisionAttachment[];
 }
 
+export interface DocumentAttachment {
+  id: string;
+  name: string;
+  category?: string;
+  mimeType?: string;
+}
+
 export interface ByggrErrandDetails {
   caseNumber: string;
   description?: string;
@@ -423,7 +493,8 @@ export interface DocumentItem {
   id: string;
   source: 'PARTYASSETS' | 'CASEDATA' | 'BYGGR';
   title: string;
-  status?: 'ACTIVE' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY';
+  subtitle?: string;
+  status?: 'ACTIVE' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY' | 'REVOKED';
   issued?: string;
   validTo?: string;
   decisions: DecisionItem[];
@@ -446,12 +517,14 @@ export interface DocumentsOverviewApiResponse {
 }
 
 export interface DocumentDetails {
+  attachments?: DocumentAttachment[];
   asset?: Asset;
   byggr?: ByggrErrandDetails;
   id: string;
   source: 'PARTYASSETS' | 'CASEDATA' | 'BYGGR';
   title: string;
-  status?: 'ACTIVE' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY';
+  subtitle?: string;
+  status?: 'ACTIVE' | 'EXPIRED' | 'BLOCKED' | 'TEMPORARY' | 'REVOKED';
   issued?: string;
   validTo?: string;
   decisions: DecisionItem[];

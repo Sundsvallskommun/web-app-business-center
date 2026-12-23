@@ -45,14 +45,14 @@ describe('Parking Permit Renewal', () => {
 
     // Verify renewal alert is visible
     cy.contains('Giltighetstiden för ditt parkeringstillstånd').should('be.visible');
-    cy.contains('button', 'Förläng giltighet').should('be.visible');
+    cy.get('[data-cy="document-action-PERMIT_RENEWAL"]').should('be.visible');
   });
 
   it('should navigate through renewal info page', () => {
     navigateToAssetPage();
 
     // Click extend button
-    cy.contains('button', 'Förläng giltighet').click();
+    cy.get('[data-cy="document-action-PERMIT_RENEWAL"]').click();
 
     // Verify info page content
     cy.contains('h1', 'Ansök om att förlänga parkeringstillstånd').should('be.visible');
@@ -70,7 +70,7 @@ describe('Parking Permit Renewal', () => {
   it('should go back from info page to asset view', () => {
     navigateToAssetPage();
 
-    cy.contains('button', 'Förläng giltighet').click();
+    cy.get('[data-cy="document-action-PERMIT_RENEWAL"]').click();
     cy.contains('h1', 'Ansök om att förlänga parkeringstillstånd').should('be.visible');
 
     cy.contains('button', 'Tillbaka').click();
@@ -83,7 +83,7 @@ describe('Parking Permit Renewal', () => {
   it('should display renewal form with all fields', () => {
     navigateToAssetPage();
 
-    cy.contains('button', 'Förläng giltighet').click();
+    cy.get('[data-cy="document-action-PERMIT_RENEWAL"]').click();
     cy.contains('button', 'Påbörja ansökan').click();
 
     // Verify form fields
@@ -114,7 +114,7 @@ describe('Parking Permit Renewal', () => {
   it('should hide descriptive fields when circumstances have not changed', () => {
     navigateToAssetPage();
 
-    cy.contains('button', 'Förläng giltighet').click();
+    cy.get('[data-cy="document-action-PERMIT_RENEWAL"]').click();
     cy.contains('button', 'Påbörja ansökan').click();
 
     // Descriptive fields should be visible when "Ja" is selected
@@ -131,7 +131,7 @@ describe('Parking Permit Renewal', () => {
   it('should cancel form and return to info page', () => {
     navigateToAssetPage();
 
-    cy.contains('button', 'Förläng giltighet').click();
+    cy.get('[data-cy="document-action-PERMIT_RENEWAL"]').click();
     cy.contains('button', 'Påbörja ansökan').click();
 
     // Verify on form page
@@ -147,7 +147,7 @@ describe('Parking Permit Renewal', () => {
   it('should submit renewal form successfully', () => {
     navigateToAssetPage();
 
-    cy.contains('button', 'Förläng giltighet').click();
+    cy.get('[data-cy="document-action-PERMIT_RENEWAL"]').click();
     cy.contains('button', 'Påbörja ansökan').click();
 
     // Fill out the form
@@ -196,7 +196,7 @@ describe('Parking Permit Renewal', () => {
   it('should submit renewal form with file attachment', () => {
     navigateToAssetPage();
 
-    cy.contains('button', 'Förläng giltighet').click();
+    cy.get('[data-cy="document-action-PERMIT_RENEWAL"]').click();
     cy.contains('button', 'Påbörja ansökan').click();
 
     // Fill out the form
@@ -244,7 +244,7 @@ describe('Parking Permit Renewal', () => {
   it('should cancel submission in confirm dialog', () => {
     navigateToAssetPage();
 
-    cy.contains('button', 'Förläng giltighet').click();
+    cy.get('[data-cy="document-action-PERMIT_RENEWAL"]').click();
     cy.contains('button', 'Påbörja ansökan').click();
 
     // Fill required fields
@@ -265,7 +265,7 @@ describe('Parking Permit Renewal', () => {
   it('should return to asset view from success page', () => {
     navigateToAssetPage();
 
-    cy.contains('button', 'Förläng giltighet').click();
+    cy.get('[data-cy="document-action-PERMIT_RENEWAL"]').click();
     cy.contains('button', 'Påbörja ansökan').click();
 
     // Fill and submit form
@@ -286,7 +286,7 @@ describe('Parking Permit Renewal', () => {
   it('should validate required fields before submission', () => {
     navigateToAssetPage();
 
-    cy.contains('button', 'Förläng giltighet').click();
+    cy.get('[data-cy="document-action-PERMIT_RENEWAL"]').click();
     cy.contains('button', 'Påbörja ansökan').click();
 
     // Try to submit without filling required fields

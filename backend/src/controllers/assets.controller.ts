@@ -1,16 +1,26 @@
 import { MUNICIPALITY_ID } from '@/config';
 import { getApiBase } from '@/config/api-config';
 import { AddressAddressCategoryEnum, Errand, Stakeholder, StakeholderTypeEnum } from '@/data-contracts/case-data/data-contracts';
-import { Asset } from '@/data-contracts/partyassets/data-contracts';
+import { Asset, AssetJsonParameter } from '@/data-contracts/partyassets/data-contracts';
 import { AssetWithService } from '@/interfaces/asset.interface';
 import { AttachmentCategory, CaseDataNamespace, ParkingPermitCaseType, StakeholderRole } from '@/interfaces/casedata.interface';
 import { Owned } from '@/interfaces/owned';
+import { AotContactDto, AotResponsiblePersonDto, AotStoredResponsiblePersonDto } from '@/dtos/asset.dto';
 import { HttpException } from '@/exceptions/HttpException';
 import { RequestWithUser } from '@/interfaces/auth.interface';
 import { ApiResponse } from '@/interfaces/service';
 import { RepresentingMode } from '@/interfaces/representing.interface';
 import { User } from '@/interfaces/users.interface';
 import authMiddleware from '@/middlewares/auth.middleware';
+import { aotContactChange, readAotContact, withAotContact } from '@/services/aot-asset.service';
+import {
+  readResponsibleStaff,
+  recordsAddedAt,
+  responsibleStaffChange,
+  withoutResponsiblePerson,
+  withResponsiblePerson,
+} from '@/services/aot-staff.service';
+import { AssetChange, logAssetChange } from '@/services/asset-event.service';
 import ApiService from '@/services/api.service';
 import { findSourceErrandForAsset } from '@/services/asset-relations.service';
 import {
@@ -18,13 +28,17 @@ import {
   buildRenewalPrefill,
   fetchOwnedAssets,
   findOwnedAsset,
+  isEditableAsset,
   isParkingPermitAsset,
   ParkingPermitRenewalBody,
   ParkingPermitRenewalPrefill,
+  resolveAssetKind,
   toAssetDetails,
   toClientAsset,
+  updateAssetJsonParameters,
 } from '@/services/asset.service';
 import { fetchErrandById } from '@/services/casedata-errand.service';
+import { getRjsfSchema } from '@/services/jsonschema.service';
 import { toAttachmentMetadata, uploadErrandAttachment } from '@/services/casedata-attachment.service';
 import { getCitizen } from '@/services/citizen.service';
 import { buildMyPagesErrand } from '@/utils/casedata-errand-utils';
@@ -33,7 +47,7 @@ import { getRepresentedPartyId } from '@/utils/getRepresentedPartyId';
 import { logger } from '@/utils/logger';
 import { apiURL } from '@/utils/util';
 import { AssetsApiResponse, ParkingPermitRenewalPrefillApiResponse } from '@/responses/asset.response';
-import { Body, Controller, Get, Param, Post, Req, UploadedFiles, UseBefore } from 'routing-controllers';
+import { Body, Controller, Get, Param, Patch, Post, Req, UploadedFiles, UseBefore } from 'routing-controllers';
 import { OpenAPI, ResponseSchema } from 'routing-controllers-openapi';
 
 interface AttachmentOptions {
@@ -259,6 +273,91 @@ export class AssetsController {
     }
 
     return { data: buildRenewalPrefill(errand, asset.validTo), message: 'success' };
+  }
+
+  @Patch('/assets/:id/aot/contact')
+  @OpenAPI({ summary: 'Change the contact details of the place an alcohol and tobacco asset is for' })
+  async updateAotContact(
+    @Req() req: RequestWithUser,
+    @Param('id') id: string,
+    @Body() body: AotContactDto,
+  ): Promise<ApiResponse<{ success: boolean }>> {
+    // The asset is read here, right before it is written, so the rest of it is sent back as it is now.
+    const asset = await this.findOwnedAsset(req, id);
+
+    if (resolveAssetKind(asset) !== 'AOT') {
+      throw new HttpException(404, 'Asset not found');
+    }
+
+    const jsonParameters = isEditableAsset(asset) ? withAotContact(asset, body) : undefined;
+    if (!jsonParameters) {
+      throw new HttpException(409, 'Asset cannot be changed');
+    }
+
+    await this.saveAssetChange(req, asset, jsonParameters, aotContactChange(readAotContact(asset), readAotContact({ jsonParameters })));
+
+    return { data: { success: true }, message: 'success' };
+  }
+
+  @Post('/assets/:id/aot/responsible-staff')
+  @OpenAPI({ summary: 'Add a person responsible for the serving or the sales of an alcohol permit' })
+  async addAotResponsiblePerson(
+    @Req() req: RequestWithUser,
+    @Param('id') id: string,
+    @Body() body: AotResponsiblePersonDto,
+  ): Promise<ApiResponse<{ success: boolean }>> {
+    const { asset, role } = await this.findAssetWithResponsibleStaff(req, id);
+    const schemaId = asset.jsonParameters?.[0]?.schemaId;
+    const schema = schemaId ? await getRjsfSchema(schemaId, req.user) : null;
+
+    const jsonParameters = withResponsiblePerson(asset, body, new Date(), recordsAddedAt(schema));
+    await this.saveAssetChange(req, asset, jsonParameters, responsibleStaffChange(role, { added: body }));
+
+    return { data: { success: true }, message: 'success' };
+  }
+
+  // A POST and not a DELETE: the person is named in the body, which keeps the name and the date
+  // of birth out of the address and so out of access logs.
+  @Post('/assets/:id/aot/responsible-staff/remove')
+  @OpenAPI({ summary: 'Remove a person responsible for the serving or the sales of an alcohol permit' })
+  async removeAotResponsiblePerson(
+    @Req() req: RequestWithUser,
+    @Param('id') id: string,
+    @Body() body: AotStoredResponsiblePersonDto,
+  ): Promise<ApiResponse<{ success: boolean }>> {
+    const { asset, role } = await this.findAssetWithResponsibleStaff(req, id);
+
+    const jsonParameters = withoutResponsiblePerson(asset, body);
+    await this.saveAssetChange(req, asset, jsonParameters, responsibleStaffChange(role, { removed: body }));
+
+    return { data: { success: true }, message: 'success' };
+  }
+
+  // The asset is read here, right before it is written, so the rest of it is sent back as it is now.
+  private async findAssetWithResponsibleStaff(req: RequestWithUser, id: string) {
+    const asset = await this.findOwnedAsset(req, id);
+    const staff = readResponsibleStaff(asset);
+
+    if (!staff) {
+      throw new HttpException(404, 'Asset not found');
+    }
+    if (!isEditableAsset(asset)) {
+      throw new HttpException(409, 'Asset cannot be changed');
+    }
+
+    return { asset, role: staff.role };
+  }
+
+  // Save a change to an asset and, when it is saved, log it for the case managers.
+  private async saveAssetChange(req: RequestWithUser, asset: Owned<Asset>, jsonParameters: AssetJsonParameter[], change: AssetChange): Promise<void> {
+    try {
+      await updateAssetJsonParameters(asset, jsonParameters, req.user);
+    } catch (error) {
+      logger.error('Error updating asset', error);
+      throw new HttpException(500, 'Something went wrong');
+    }
+
+    await logAssetChange(asset, change, req.user);
   }
 
   @Post('/assets/parkingpermit/extend')

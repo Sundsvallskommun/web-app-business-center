@@ -3,6 +3,7 @@
 import { findAssetAction, getAssetActions } from '@services/asset-service';
 import { redirect } from 'next/navigation';
 import { useContext } from 'react';
+import AotCateringOccasion from './aot/aot-catering-occasion.component';
 import AotResponsibleStaff from './aot/aot-responsible-staff.component';
 import { AssetsContext } from './asset-layout.component';
 import { useDocumentRoutes } from './document-actions.component';
@@ -26,5 +27,7 @@ export default function DocumentAction({ path }: Readonly<{ path: string }>) {
     case 'SERVING_STAFF':
     case 'SALES_STAFF':
       return <AotResponsibleStaff onClose={close} />;
+    case 'CATERING_OCCASION':
+      return <AotCateringOccasion onClose={close} />;
   }
 }

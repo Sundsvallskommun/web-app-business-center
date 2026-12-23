@@ -1,22 +1,14 @@
 'use client';
 
 import { Card } from '@components/cards/card.component';
+import { FormField } from '@components/form/form-field.component';
 import {
   AotResponsiblePerson,
   AotResponsiblePersonDto,
   AotStoredResponsiblePersonDto,
 } from '@data-contracts/backend/data-contracts';
 import { useApi, useApiService } from '@services/api-service';
-import {
-  Button,
-  FormControl,
-  FormErrorMessage,
-  FormLabel,
-  Icon,
-  Input,
-  useConfirm,
-  useSnackbar,
-} from '@sk-web-gui/react';
+import { Button, Icon, Input, useConfirm, useSnackbar } from '@sk-web-gui/react';
 import axios from 'axios';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
@@ -168,42 +160,42 @@ export default function AotResponsibleStaff({ onClose }: Readonly<{ onClose: () 
           <h2 id="responsible-staff-add-heading" className="col-span-full text-h3-sm desktop:text-h3-md mb-0">
             {text('addHeading')}
           </h2>
-          <FormControl className="w-full" invalid={!!errors.firstName} required>
-            <FormLabel>{t('decisions:aot.responsibleStaff.firstName')}</FormLabel>
+          <FormField label={t('decisions:aot.responsibleStaff.firstName')} error={errors.firstName?.message} required>
             <Input
+              aria-required
               {...form.register('firstName', {
                 validate: (value) => !!value.trim() || t('decisions:aot.responsibleStaff.firstNameRequired'),
                 maxLength: { value: 100, message: t('decisions:aot.responsibleStaff.nameTooLong') },
               })}
               data-cy="responsible-staff-first-name"
             />
-            {errors.firstName && <FormErrorMessage className="text-error">{errors.firstName.message}</FormErrorMessage>}
-          </FormControl>
+          </FormField>
 
-          <FormControl className="w-full" invalid={!!errors.lastName} required>
-            <FormLabel>{t('decisions:aot.responsibleStaff.lastName')}</FormLabel>
+          <FormField label={t('decisions:aot.responsibleStaff.lastName')} error={errors.lastName?.message} required>
             <Input
+              aria-required
               {...form.register('lastName', {
                 validate: (value) => !!value.trim() || t('decisions:aot.responsibleStaff.lastNameRequired'),
                 maxLength: { value: 100, message: t('decisions:aot.responsibleStaff.nameTooLong') },
               })}
               data-cy="responsible-staff-last-name"
             />
-            {errors.lastName && <FormErrorMessage className="text-error">{errors.lastName.message}</FormErrorMessage>}
-          </FormControl>
+          </FormField>
 
-          <FormControl className="w-full medium-device:col-start-1" invalid={!!errors.dateOfBirth} required>
-            <FormLabel>{t('decisions:aot.responsibleStaff.dateOfBirth')}</FormLabel>
+          <FormField
+            label={t('decisions:aot.responsibleStaff.dateOfBirth')}
+            error={errors.dateOfBirth?.message}
+            required
+            className="medium-device:col-start-1"
+          >
             <Input
+              aria-required
               type="date"
               max={dayjs().format(DATE)}
               {...form.register('dateOfBirth', { validate: validDateOfBirth })}
               data-cy="responsible-staff-date-of-birth"
             />
-            {errors.dateOfBirth && (
-              <FormErrorMessage className="text-error">{errors.dateOfBirth.message}</FormErrorMessage>
-            )}
-          </FormControl>
+          </FormField>
 
           <div className="col-span-full">
             <Button

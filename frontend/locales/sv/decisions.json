@@ -52,6 +52,10 @@
     "validityPeriod": "Giltighetstid",
     "actions": {
       "heading": "Jag skulle vilja",
+      "receipt": {
+        "goToErrands": "Gå till ärenden",
+        "back": "Gå tillbaka"
+      },
       "PERMIT_RENEWAL": {
         "title": "Förlänga parkeringstillståndet",
         "description": "Ansök om att förlänga giltighetstiden för ditt parkeringstillstånd."
@@ -67,6 +71,10 @@
       "SALES_STAFF": {
         "title": "Ändra försäljningsansvariga",
         "description": "Lägg till eller ta bort personer som är försäljningsansvariga."
+      },
+      "CATERING_OCCASION": {
+        "title": "Anmälan om cateringtillfälle",
+        "description": "Anmäl lokal, datum och tid för ett cateringtillfälle innan arrangemanget."
       }
     },
     "validity": {
@@ -142,6 +150,62 @@
       "cancel": "Avbryt",
       "back": "Gå tillbaka",
       "error": "Något gick fel när ändringen skulle sparas. Försök igen senare."
+    },
+    "cateringOccasion": {
+      "title": "Anmälan om cateringtillfälle",
+      "description": "Här anmäler du var och när du ska servera vid ett cateringtillfälle. Anmälan skickas till kommunen, som bedömer lokalen.",
+      "info": {
+        "title": "Ett tillfälle per anmälan",
+        "text": "Du anmäler ett cateringtillfälle i taget. Har du flera tillfällen skickar du en anmälan för varje. Anmäl i god tid innan arrangemanget, så att kommunen hinner bedöma lokalen.",
+        "fee": "En avgift tas ut om lokalen inte har godkänts tidigare.",
+        "priceList": "Se aktuell prislista"
+      },
+      "premisesHeading": "Serveringslokalen",
+      "premisesName": "Lokalens namn",
+      "premisesNameHelp": "Om lokalen har ett namn, till exempel en festlokal.",
+      "street": "Gatuadress",
+      "streetRequired": "Fyll i lokalens gatuadress.",
+      "postalCode": "Postnummer",
+      "postalCodeInvalid": "Fyll i ett postnummer med fem siffror, till exempel 852 30.",
+      "city": "Ort",
+      "cityRequired": "Fyll i ort.",
+      "municipality": "Kommun",
+      "municipalityPlaceholder": "Välj kommun",
+      "municipalityRequired": "Välj vilken kommun lokalen ligger i.",
+      "municipalities": {
+        "2262": "Timrå",
+        "2281": "Sundsvall"
+      },
+      "phoneNumber": "Telefonnummer",
+      "phoneNumberHelp": "Till den som kan nås på plats under arrangemanget.",
+      "emailAddress": "E-postadress",
+      "emailAddressHelp": "Om det finns en e-postadress för arrangemanget.",
+      "starts": "Arrangemanget börjar",
+      "ends": "Arrangemanget slutar",
+      "endsHelp": "Pågår arrangemanget efter midnatt anger du nästa dags datum.",
+      "endBeforeStart": "Arrangemanget måste sluta efter att det har börjat.",
+      "date": "Datum",
+      "dateInvalid": "Fyll i ett datum som inte har passerat.",
+      "endDateInvalid": "Fyll i ett datum från och med i morgon.",
+      "time": "Klockslag",
+      "timeRequired": "Fyll i ett klockslag.",
+      "numberOfPersons": "Antal personer i det slutna sällskapet",
+      "persons": "personer",
+      "numberOfPersonsInvalid": "Fyll i antal personer med siffror, minst 1.",
+      "fireSafety": "Uppgift om lokalens lämplighet ur brandsäkerhetssynpunkt",
+      "fireSafetyHelp": "Till exempel hur många personer lokalen är godkänd för och vilka utrymningsvägar som finns.",
+      "fireSafetyRequired": "Beskriv lokalens lämplighet ur brandsäkerhetssynpunkt.",
+      "otherInformation": "Övrig information om arrangemanget",
+      "attachmentsHeading": "Bilagor",
+      "drawings": "Ritningar på lokalen",
+      "drawingsHelp": "Du kan ladda upp flera filer. Tillåtna filtyper är PDF, JPG och PNG. Varje fil får vara högst {{max}} MB.",
+      "drawingsRequired": "Ladda upp minst en ritning på lokalen.",
+      "submit": "Skicka anmälan",
+      "submitting": "Skickar",
+      "back": "Gå tillbaka",
+      "error": "Något gick fel när anmälan skulle skickas. Försök igen senare.",
+      "sentTitle": "Anmälan är skickad",
+      "sentText": "Vi har tagit emot din anmälan om cateringtillfälle. Du kan följa den under Ärenden."
     }
   },
   "parkingPermit": {

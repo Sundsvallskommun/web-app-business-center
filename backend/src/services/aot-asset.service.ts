@@ -242,12 +242,14 @@ export const toAotDetails = async (asset: Owned<Asset>, user: User): Promise<Aot
   const [caseRegistrationNumber] = propertyValues(schema, value, 'caseRegistrationNumber');
 
   const responsibleStaff = readResponsibleStaff(asset);
+  const servingPermitType = typeof value.servingPermitType === 'string' ? value.servingPermitType : undefined;
 
   return {
     ...(caseRegistrationNumber && { caseRegistrationNumber }),
     sections: toAotSections(value, schema),
     contact: toAotContact(value),
     ...(responsibleStaff && { responsibleStaff }),
+    ...(servingPermitType && { servingPermitType }),
   };
 };
 
@@ -272,9 +274,6 @@ export const aotContactChange = (before: AotContact, after: AotContact): AssetCh
  * The JSON parameters of an AOT asset with the contact details of its place changed and
  * everything else as it is. partyassets replaces all JSON parameters on an update, so this is
  * the whole set to send. The phone number is stored in international format.
- *
- * @param asset an asset whose ownership has been established, read just before the update
- * @returns the JSON parameters to send, or undefined when the asset has no place to change
  */
 export const withAotContact = (asset: Owned<Asset>, contact: Required<AotContact>): AssetJsonParameter[] | undefined => {
   const [parameter, ...others] = asset.jsonParameters ?? [];

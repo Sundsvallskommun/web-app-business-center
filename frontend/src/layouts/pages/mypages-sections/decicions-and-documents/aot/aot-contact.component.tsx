@@ -10,8 +10,8 @@ import { useTranslation } from 'react-i18next';
 import { AssetsContext } from '../asset-layout.component';
 import { Values } from '../asset-sections.component';
 
-const PHONE_NUMBER = /^(?=(?:\D*\d){7})[+0][0-9\s-]{6,19}$/;
-const EMAIL_ADDRESS = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
+export const PHONE_NUMBER = /^(?=(?:\D*\d){7})[+0][0-9\s-]{6,19}$/;
+export const EMAIL_ADDRESS = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 // The contact details of the place an AOT document is for, changed where they are shown: as
 // text with a button to change them, or as the fields to change them in.

@@ -199,6 +199,7 @@ export interface AotDetails {
   sections: AssetDetailSection[];
   contact: AotContact;
   responsibleStaff?: AotResponsibleStaff;
+  servingPermitType?: string;
 }
 
 export interface AotResponsiblePersonDto {

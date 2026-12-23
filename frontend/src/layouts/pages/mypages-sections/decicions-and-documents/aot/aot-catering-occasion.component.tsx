@@ -13,7 +13,7 @@ import AotCateringOccasionForm from './aot-catering-occasion-form.component';
 // form, and a receipt once it is sent. One occasion at a time.
 export default function AotCateringOccasion({ onClose }: Readonly<{ onClose: () => void }>) {
   const { t } = useTranslation('decisions');
-  const { assetData } = useContext(AssetsContext);
+  const { assetData, document } = useContext(AssetsContext);
   const [isSent, setIsSent] = useState(false);
   const text = (key: string) => t(`decisions:aot.cateringOccasion.${key}`);
 
@@ -30,6 +30,8 @@ export default function AotCateringOccasion({ onClose }: Readonly<{ onClose: () 
       <div className="flex flex-col gap-40">
         <div className="flex flex-col gap-12">
           <h1 className="text-h2-sm desktop:text-h2-lg mb-0 break-words hyphens-auto">{text('title')}</h1>
+          {/* The permit the notification is made on. */}
+          {document ? <span className="font-bold break-words">{document.title}</span> : null}
           <p>{text('description')}</p>
         </div>
 

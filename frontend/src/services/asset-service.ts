@@ -59,6 +59,7 @@ export const ASSET_ACTION_PATHS = {
   PERMIT_RENEWAL: 'fornya',
   SERVING_STAFF: 'serveringsansvariga',
   SALES_STAFF: 'forsaljningsansvariga',
+  CATERING_OCCASION: 'cateringtillfalle',
 } as const;
 
 export type AssetAction = keyof typeof ASSET_ACTION_PATHS;
@@ -68,12 +69,17 @@ export const getAssetActions = (asset: Asset | undefined): AssetAction[] => {
   if (asset?.kind === 'PARKING_PERMIT') {
     return soonExpiring(asset) ? ['PERMIT_RENEWAL', 'LOST_PERMIT'] : ['LOST_PERMIT'];
   }
+  // Nothing can be done with a permit that is no longer in force.
+  if (!asset?.aot || !isEditableAsset(asset)) return [];
+
+  const actions: AssetAction[] = [];
   // The responsible persons of an alcohol permit: for the serving, or for the sales of a farm sales permit.
-  const staff = asset?.aot?.responsibleStaff;
-  if (staff && isEditableAsset(asset)) {
-    return [staff.role === 'SALES' ? 'SALES_STAFF' : 'SERVING_STAFF'];
-  }
-  return [];
+  const staff = asset.aot.responsibleStaff;
+  if (staff) actions.push(staff.role === 'SALES' ? 'SALES_STAFF' : 'SERVING_STAFF');
+  // A catering permit has each occasion notified before it takes place.
+  if (asset.aot.servingPermitType === 'PERMANENT_CATERING') actions.push('CATERING_OCCASION');
+
+  return actions;
 };
 
 export const findAssetAction = (path: string): AssetAction | undefined => {

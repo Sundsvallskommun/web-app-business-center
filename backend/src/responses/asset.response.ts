@@ -125,6 +125,9 @@ class AotDetails implements AotDetailsType {
   @Type(() => AotResponsibleStaff)
   @IsOptional()
   responsibleStaff?: AotResponsibleStaff;
+  @IsString()
+  @IsOptional()
+  servingPermitType?: string;
 }
 
 // DTO mirroring the part of the external partyassets `Asset` contract that the

@@ -310,6 +310,12 @@ describe('aot-asset.service', () => {
       });
     });
 
+    it('says which kind of serving permit the asset is', async () => {
+      const details = await toAotDetails(aotAsset({ servingPermitType: 'PERMANENT_CATERING' }), mockUser);
+
+      expect(details?.servingPermitType).toBe('PERMANENT_CATERING');
+    });
+
     it('reads a value handed over as a JSON string', async () => {
       await expect(toAotDetails(aotAsset('{"caseRegistrationNumber":"AOT-2026-000123"}'), mockUser)).resolves.toEqual({
         caseRegistrationNumber: 'AOT-2026-000123',

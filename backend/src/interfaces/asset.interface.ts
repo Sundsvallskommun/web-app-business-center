@@ -85,6 +85,8 @@ export interface AotDetails {
   contact: AotContact;
   /** The responsible persons, for the page that changes them. Only for an asset that has such persons. */
   responsibleStaff?: AotResponsibleStaff;
+  /** The kind of serving permit, as the asset names it. It decides what can be done with the permit. */
+  servingPermitType?: string;
 }
 
 export interface AssetDetails {
